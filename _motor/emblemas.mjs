@@ -1,4 +1,4 @@
-// Emblemas de línea (viewBox 0 0 64 64). Sirven para la portada, el lomo en la estantería, el encabezado y el favicon.
+// Emblemas de línea (viewBox 0 0 64 64). Sirven para la portada, el catálogo y el favicon.
 // Reglas: solo trazos (sin relleno), grosor lo pone el CSS; nada de logos ni marcas reales (no inventar activos de marca).
 export const EMBLEMAS = {
   microscopio: `<rect x="26" y="5" width="10" height="25" rx="2.5" transform="rotate(-16 31 17)"/><path d="M33 31l1.6 5.4" /><rect x="31" y="35" width="6" height="7" rx="1.2" transform="rotate(-16 34 38)"/>
@@ -20,9 +20,9 @@ export const emblemaSvg = (nombre, clase = 'emb', raw) => {
   return `<svg class="${clase}" viewBox="0 0 64 64" aria-hidden="true" focusable="false">${inner}</svg>`;
 };
 
-// favicon (trazo oscuro sobre cuero): se incrusta como data URI
+// favicon: se incrusta como data URI
 export const faviconDe = (nombre, raw) => {
   const inner = raw || EMBLEMAS[nombre];
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='-6 -6 76 76'><rect x='-6' y='-6' width='76' height='76' rx='14' fill='#4a2b16'/><g fill='none' stroke='#ecdcae' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'>${inner.replace(/"/g, "'")}</g></svg>`;
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='-6 -6 76 76'><rect x='-6' y='-6' width='76' height='76' rx='14' fill='#1f4d3f'/><g fill='none' stroke='#ffffff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'>${inner.replace(/"/g, "'")}</g></svg>`;
   return 'data:image/svg+xml,' + encodeURIComponent(svg);
 };

@@ -6,7 +6,7 @@ import { d } from '../../_motor/bloques.mjs';
 
 export default {
   slug: 'plantilla',                       // = nombre de la carpeta diarios/<slug>/
-  marca: 'Nombre corto del proyecto',      // sale en la cabecera y en el lomo
+  marca: 'Nombre corto del proyecto',      // sale en la cabecera y en el catálogo
   titulo: 'Qué hace este diario',          // título de la portada
   emblema: 'libro',                        // microscopio | sitio | engranaje | escudo | servidor | nube | matraz | libro | llave | base
   descripcion: 'Una frase: para qué sirve este diario.',
@@ -20,23 +20,23 @@ export default {
   },
   // «¿En qué situación estás?»: cada entrada de la guía lleva al capítulo (id) donde esa persona empieza a leer
   situaciones: [
-    { cap: 'procedimiento', ico: 'caja', t: 'Tengo la definición y aún no veo el diario', d: 'Genera el HTML y comprueba que el lomo aparece en la sala.' },
+    { cap: 'procedimiento', ico: 'caja', t: 'Tengo la definición y aún no veo el diario', d: 'Genera el HTML y comprueba que aparece en el catálogo.' },
     { cap: 'bloques', ico: 'archivo', t: 'Busco un bloque para una hoja', d: 'Consulta ejemplos de texto, comandos, figuras y tablas.' },
   ],
   capitulos: [
     // ── Capítulo de procedimiento: cada paso es UNA hoja ──
     d.pasos({
       id: 'procedimiento', posit: 'Generar diario', etiqueta: 'Primera edición', titulo: 'Genera y abre el diario',
-      bajada: 'Sigue esta receta si ya tienes un archivo diario.mjs y todavía no puedes abrir el diario desde la sala.',
+      bajada: 'Sigue esta receta si ya tienes un archivo diario.mjs y el diario todavía no aparece en el catálogo.',
       antes: [d.aviso('info', 'Necesitas Node.js 18 o superior y una consola abierta en la raíz de la colección.')],
       pasos: [
         { titulo: 'Genera los diarios', donde: 'equipo',
-          resumen: 'Ejecuta el generador desde la raíz de la colección. Si informa de un error, corrige el archivo que indica antes de abrir la sala.',
+          resumen: 'Ejecuta el generador desde la raíz de la colección. Si informa de un error, corrige el archivo que indica antes de continuar.',
           cmds: [{ t: 'En tu equipo', c: 'node _motor/construir.mjs' }] },
-        { titulo: 'Abre el diario desde la sala', donde: 'equipo',
-          resumen: 'Abre index.html en el navegador y elige el lomo del proyecto.' },
+        { titulo: 'Abre el diario desde el catálogo', donde: 'equipo',
+          resumen: 'Abre index.html en el navegador y elige el título del diario.' },
       ],
-      final: 'Diario disponible', finalTexto: 'Puedes volver a la sala con el icono del estante.',
+      final: 'Diario disponible', finalTexto: 'Vuelve al catálogo con el icono de carpeta.',
     }),
 
     // ── Capítulo normal: cada hoja es UNA idea ──
@@ -49,7 +49,7 @@ export default {
           d.sub('Un subtítulo dentro de la hoja'),
           d.lista(['Elemento con viñeta.', 'Otro elemento.']),
           d.numerada(['Primero.', 'Después.']),
-          d.nota('Anotación manuscrita: una sola frase.'),
+          d.nota('Nota al margen: una sola frase.'),
           d.cita('Una cita breve, con autoría.', 'Quién lo dijo'),
           d.aviso('info', 'Aviso informativo.'),
           d.aviso('ojo', 'Aviso de precaución.'),
@@ -75,8 +75,8 @@ export default {
           zonas: [{ t: 'Servidor', nodos: ['b', 'k'] }],
         })] }),
         d.hoja({ titulo: 'Una imagen', bloques: [
-          d.p('Las imágenes viven en <code>diarios/&lt;slug&gt;/img/</code> y SIEMPRE llevan texto alternativo.'),
-          d.imagen({ src: 'img/ejemplo.svg', alt: 'Dibujo de ejemplo con dos cajas unidas por una flecha.', pie: 'Pie manuscrito de la foto', rotar: -1.2 }),
+          d.p('Las imágenes viven en <code>diarios/&lt;slug&gt;/img/</code> y siempre llevan texto alternativo.'),
+          d.imagen({ src: 'img/ejemplo.svg', alt: 'Dibujo de ejemplo con dos cajas unidas por una flecha.', pie: 'Pie de la imagen: qué muestra y por qué importa.' }),
         ] }),
         d.hoja({ titulo: 'Tarjetas', bloques: [
           d.resumenEstados(),
@@ -89,19 +89,23 @@ export default {
           d.riesgos([{ nivel: 'alto', html: 'Riesgo alto.' }, { nivel: 'medio', html: 'Riesgo medio.' }, { nivel: 'bajo', html: 'Riesgo bajo.' }]),
           d.archivos([{ href: 'img/ejemplo.svg', nombre: 'ejemplo.svg', desc: 'Abre la ilustración de ejemplo', ico: 'archivo' }]),
         ] }),
-        d.hoja({ titulo: 'Simulador', bloques: [d.sim('flujo', {
+        d.hoja({ titulo: 'Fórmulas', bloques: [
+          d.p('Una fórmula puede ir en la frase, como <math>E = mc^2</math>, o destacada y con número. Se escribe en notación LaTeX.'),
+          d.formula(String.raw`D = \frac{T_{\text{total}} - T_{\text{caída}}}{T_{\text{total}}} \times 100`, { n: 1 }),
+        ] }),
+        d.hoja({ titulo: 'Proceso por etapas', bloques: [d.sim('flujo', {
           exitoT: 'Terminó bien', exito: 'Qué queda al final si todo sale bien.',
-          // i = icono (ver ICONOS en _motor/iconos.mjs); falla = qué pasa si esa etapa falla ('' si no puede fallar)
+          // falla = qué pasa si esa etapa falla ('' si no puede fallar)
           etapas: [
-            { t: 'Etapa 1', s: 'subtítulo', i: 'git', d: 'Qué ocurre aquí.', falla: '' },
-            { t: 'Etapa 2', s: 'subtítulo', i: 'prueba', d: 'Qué ocurre aquí.', falla: '<strong>Se detiene.</strong> Nada se daña.' },
-            { t: 'Etapa 3', s: 'subtítulo', i: 'check', d: 'Qué ocurre aquí.', falla: 'Qué pasa si falla.' },
+            { t: 'Etapa 1', s: 'subtítulo', d: 'Qué ocurre aquí.', falla: '' },
+            { t: 'Etapa 2', s: 'subtítulo', d: 'Qué ocurre aquí.', falla: '<strong>Se detiene.</strong> Nada se daña.' },
+            { t: 'Etapa 3', s: 'subtítulo', d: 'Qué ocurre aquí.', falla: 'Qué pasa si falla.' },
           ],
         })] }),
         d.hoja({ titulo: 'Dos entradas consecutivas', bloques: [
           d.orn(),
           d.par(d.aviso('info', 'Primer bloque del grupo.'), d.aviso('ojo', 'Segundo bloque.')),
-          d.p('Cualquier bloque acepta <code>{ ancho: true }</code> como último argumento: en el modo de 2 columnas cruza ambas. Las tablas, diagramas, simuladores y tarjetas ya lo hacen solos.', { ancho: true }),
+          d.p('Cualquier bloque acepta <code>{ ancho: true }</code> como último argumento: en el modo de 2 columnas cruza ambas. Las tablas, los diagramas y las tarjetas ya lo hacen solos.', { ancho: true }),
         ] }),
       ],
     }),

@@ -1,5 +1,4 @@
 /.manuales/
-/.alta-diario.lock
 /.nuevo-*/
 /graphify-out/
 /notas/graphify/
@@ -7,6 +6,9 @@
 /.obsidian/plugins/
 /.claude/settings.local.json
 /diario-de-proyecto.zip
+/_motor/_anterior/
 /diarios/*/manual.html
+/diarios/*/exportado/
+/diarios/*/anteriores/
 /_plantilla/
 /index.html

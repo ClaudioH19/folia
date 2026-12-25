@@ -1,4 +1,4 @@
-// Verificador del HTML generado: enlaces internos, imágenes, recursos externos, estilos en línea, JSON y simuladores.
+// Verificador del HTML generado: enlaces internos, imágenes, recursos externos y estilos en línea.
 // Se ejecuta solo desde construir.mjs; también puede usarse suelto: node _motor/verificar.mjs <ruta/manual.html>
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -16,23 +16,18 @@ export function verificar(html, carpetaSalida) {
   }
   for (const m of html.matchAll(/<img [^>]*src="([^"]+)"/g)) {
     if (/^(https?:)?\/\//.test(m[1])) errores.push(`imagen externa no permitida: ${m[1]}`);
-    else if (!existsSync(resolve(carpetaSalida, m[1]))) errores.push(`falta la imagen «${m[1]}» (guárdala en diarios/<slug>/img/)`);
+    else if (!existsSync(resolve(carpetaSalida, m[1]))) errores.push(`falta la imagen «${m[1]}» (guárdala en la carpeta del documento, por ejemplo en img/)`);
   }
   for (const m of html.matchAll(/<img (?![^>]*\balt=")[^>]*>/g)) errores.push(`imagen sin alt: ${m[0].slice(0, 80)}`);
-  for (const m of html.matchAll(/\b(?:src|href)="(https?:\/\/[^"]+)"/g)) errores.push(`recurso o enlace externo (el diario debe funcionar sin red): ${m[1]}`);
+  // Un enlace a la web es una referencia. Lo que el diario carga para mostrarse debe ser local.
+  for (const m of html.matchAll(/<(?!a\s)[a-z]+\s[^>]*?\b(?:src|href)="((?:https?:)?\/\/[^"]+)"/g)) errores.push(`recurso externo (el diario debe funcionar sin red): ${m[1]}`);
   for (const m of html.matchAll(/<a class="archivo[^"]*" href="([^"#][^"]*)"/g)) {
     if (!existsSync(resolve(carpetaSalida, m[1]))) avisos.push(`el archivo enlazado «${m[1]}» no existe junto al diario`);
   }
-  for (const m of html.matchAll(/\sstyle="([^"]*)"/g)) {
+  for (const m of html.replace(/<math[\s\S]*?<\/math>/g, '').matchAll(/\sstyle="([^"]*)"/g)) {
     if (!/^--[a-z-]+:[^;]*(;--[a-z-]+:[^;]*)*;?$/.test(m[1]) && m[1] !== 'position:absolute') errores.push(`estilo en línea no permitido: style="${m[1]}" (usa clases del motor)`);
   }
-  for (const m of html.matchAll(/<script(?![^>]*(?:src=|type="application\/json"))[^>]*>/g)) errores.push(`script en línea no permitido: ${m[0]}`);
-
-  let sims = {};
-  for (const m of html.matchAll(/<script type="application\/json" id="([^"]+)">([\s\S]*?)<\/script>/g)) {
-    try { const j = JSON.parse(m[2]); if (m[1] === 'datos-simuladores') sims = j; } catch (e) { errores.push(`JSON inválido en #${m[1]}`); }
-  }
-  for (const m of html.matchAll(/data-sim="([^"]+)"/g)) if (!sims[m[1]]) errores.push(`simulador «${m[1]}» sin datos`);
+  for (const m of html.matchAll(/<script(?![^>]*src=)[^>]*>/g)) errores.push(`script en línea no permitido: ${m[0]}`);
 
   const tit = html.match(/<title>([^<]*)<\/title>/);
   if (!tit || !tit[1].trim()) errores.push('el diario no tiene <title>');

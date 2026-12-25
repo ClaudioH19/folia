@@ -1,0 +1,32 @@
+% Recuadros disponibles: aviso, precaucion, alerta, nota, entradilla, comprobacion, contexto, cierre.
+% Un paso de un procedimiento es una \subsection seguida de un contexto: dónde se hace y cuánto tarda.
+% Compila con LuaLaTeX. En Overleaf: Menu > Compiler > LuaLaTeX.
+% !TEX program = lualatex
+\documentclass{folia}
+
+\title{$title$}
+$if(subtitle)$
+\subtitle{$subtitle$}
+$endif$
+$if(author)$
+\author{$for(author)$$author$$sep$ \and $endfor$}
+$endif$
+$if(date)$
+\date{$date$}
+$endif$
+
+\begin{document}
+
+\maketitle
+$if(abstract)$
+\begin{abstract}
+$abstract$
+\end{abstract}
+$endif$
+\clearpage
+\tableofcontents
+\clearpage
+
+$body$
+
+\end{document}

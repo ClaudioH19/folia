@@ -1,0 +1,130 @@
+% PLANTILLA de documento técnico. Crea el tuyo con:
+%   node .agents/skills/diario-de-proyecto/scripts/nuevo.mjs . mi-documento --como=latex   (o --como=word)
+% Cambia el texto de ejemplo y borra las secciones que no uses.
+% Cada \section será un capítulo si conviertes el documento en diario, y cada \subsection, una hoja.
+% Compila con LuaLaTeX. En Overleaf: Menu > Compiler > LuaLaTeX.
+% !TEX program = lualatex
+\documentclass{folia}
+
+\title{Título del documento}
+\author{Organización · Proyecto}
+\date{Versión 1.0 · AAAA-MM-DD}
+
+\begin{document}
+
+\maketitle
+\begin{abstract}
+Resume en tres o cuatro frases qué se documenta, para quién y qué conclusión o resultado contiene.
+\end{abstract}
+\clearpage
+\tableofcontents
+\clearpage
+
+\section{Propósito y alcance}\label{sec:proposito}
+
+Explica qué problema aborda el sistema y a quién le sirve este documento. Indica también qué queda fuera.
+
+\begin{itemize}
+\item Incluye: instalación, operación y recuperación.
+\item No incluye: desarrollo de nuevas funciones.
+\end{itemize}
+
+\section{Descripción del sistema}\label{sec:sistema}
+
+\subsection{Arquitectura}
+
+La figura~\ref{fig:arquitectura} muestra las piezas principales y cómo se comunican.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth,alt={Un usuario llega a la aplicación, que guarda sus datos en una base.}]{figuras/diagrama-1}
+\caption{Piezas del sistema.}\label{fig:arquitectura}
+\end{figure}
+
+\subsection{Componentes}
+
+\begin{longtable}{@{}p{0.24\linewidth}p{0.42\linewidth}p{0.24\linewidth}@{}}
+\toprule
+Componente & Función & Responsable \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Aplicación & Atiende las solicitudes. & Equipo de desarrollo \\
+Base de datos & Conserva los registros. & Equipo de operaciones \\
+\end{longtable}
+
+\section{Procedimiento de instalación}\label{sec:instalacion}
+
+\begin{entradilla}
+Al terminar tendrás el servicio en marcha y comprobado.
+\end{entradilla}
+
+\begin{precaucion}
+Haz una copia de respaldo antes de empezar.
+\end{precaucion}
+
+% Un paso es una \subsection seguida de un contexto: dónde se hace, cuánto tarda y, si corresponde, «Opcional».
+\subsection{Descarga la versión}
+
+\begin{contexto}
+Tu equipo · 5 min
+\end{contexto}
+
+Obtén la versión que vas a instalar y comprueba su número.
+
+\begin{Verbatim}[label={En tu equipo}]
+git fetch --tags
+git checkout <versión>
+\end{Verbatim}
+
+\subsection{Inicia el servicio}
+
+\begin{contexto}
+Servidor (VPS) · 10 min
+\end{contexto}
+
+Levanta el servicio y revisa que responda.
+
+\begin{Verbatim}[label={En el servidor}]
+docker compose up -d
+docker compose ps
+\end{Verbatim}
+
+\begin{comprobacion}
+\textbf{Listo cuando…}
+
+\begin{itemize}
+\item El servicio aparece como «healthy».
+\item La página de inicio responde.
+\end{itemize}
+\end{comprobacion}
+
+\section{Verificación}\label{sec:verificacion}
+
+La disponibilidad se calcula con la ecuación~\eqref{eq:disponibilidad}.
+
+\begin{equation}\label{eq:disponibilidad}
+D = \frac{T_{\text{total}} - T_{\text{caída}}}{T_{\text{total}}} \times 100
+\end{equation}
+
+\section{Riesgos}\label{sec:riesgos}
+
+\begin{longtable}{@{}p{0.14\linewidth}p{0.78\linewidth}@{}}
+\toprule
+Nivel & Riesgo \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Alto & Describe qué puede ocurrir y cómo se evita. \\
+Medio & Describe otro riesgo y su mitigación. \\
+\end{longtable}
+
+\section{Referencias}\label{sec:referencias}
+
+\begin{itemize}
+\item Repositorio, manual o norma en que se basa este documento.
+\end{itemize}
+
+\end{document}

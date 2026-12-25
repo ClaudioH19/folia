@@ -1,15 +1,15 @@
-// Iconos de trazo (viewBox 0 0 24 24) compartidos por el motor y los simuladores. Nombre → contenido del <svg>.
+// Iconos de trazo (viewBox 0 0 24 24) del motor. Nombre → contenido del <svg>.
 export const ICONOS = {
     deshacer: '<path d="m9 4-5 5 5 5M5 9h9a6 6 0 0 1 0 12h-3"/>',
     rehacer: '<path d="m15 4 5 5-5 5m4-5h-9a6 6 0 0 0 0 12h3"/>',
-    estanteria: '<path d="M3 3v17h18V3M6 16V6h3v10zm5 0V5h3v11zm5-9 2.7-.7 1.9 9.1-2.7.6z"/>',
+    carpeta: '<path d="M3 6.5a1.5 1.5 0 0 1 1.5-1.5h4.8l2.2 2.5h8a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z"/>',
     indice: '<path d="M8 6h12M8 12h10M8 18h12"/><circle cx="4" cy="6" r=".8"/><circle cx="4" cy="12" r=".8"/><circle cx="4" cy="18" r=".8"/>',
     anterior: '<path d="m11 5-7 7 7 7M5 12h15"/>',
     siguiente: '<path d="m13 5 7 7-7 7m6-7H4"/>',
     copiar: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
     subrayado: '<path d="m9 14 7.8-9.8a1.4 1.4 0 0 1 2-.2l1.4 1.2a1.4 1.4 0 0 1 .2 2L12 16.7l-4.7 1.1zM15 6.5l3.5 3M3 21h15"/>',
     notaPersonal: '<path d="M16 8V4H4v16h8M7 8h5m-5 4h3m4.2 7.7-3 .6.8-3 6.7-7.2 2.3 2.1zm3-8 2.3 2.1"/>',
-    mano: '<path d="M7.5 13V6.8a1.4 1.4 0 0 1 2.8 0v4.4-7.1a1.4 1.4 0 0 1 2.8 0v7-6a1.4 1.4 0 0 1 2.8 0v6.5-4.2a1.35 1.35 0 0 1 2.7 0V14c0 4.6-2.5 7-6.5 7-2.3 0-3.8-1-5.2-2.8l-3.6-5a1.45 1.45 0 0 1 2.2-1.9z"/>',
+    leer: '<path d="M12 6.5C10 5 7 4.5 3 4.5v14c4 0 7 .5 9 2 2-1.5 5-2 9-2v-14c-4 0-7 .5-9 2zm0 0v14"/>',
     posit: '<path d="M4 3h16v11l-6 6H4zm10 17v-6h6M8 7h7m-7 4h4"/>',
     equipo: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20M9 16v4M15 16v4"/>',
     github: '<path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>',

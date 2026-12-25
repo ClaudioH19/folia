@@ -1,11 +1,15 @@
 // Diagramas declarativos: el agente describe nodos en una cuadrícula y enlaces entre ids; el motor calcula coordenadas,
-// rutas con codos, numeración y leyenda. No hay que escribir SVG a mano.
+// rutas con codos, numeración y leyenda. No hay que escribir SVG a mano. El aspecto está en assets/diagrama.css.
 export const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+// Tramas compartidas por el lector y las figuras exportadas.
+export const TRAMAS = `<pattern id="p-diag" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fff"/><line x1="0" y1="0" x2="0" y2="7" stroke="#cfdad5" stroke-width="1.6"/></pattern>
+<pattern id="p-punto" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#fff"/><circle cx="3.5" cy="3.5" r="1" fill="#a9b3ae"/></pattern>`;
 
 const CLASE = { caja: 'caja', app: 'azul', dato: 'verde', secreto: 'ambar', oscuro: 'rojo' };
 export const TIPOS_NODO = Object.keys(CLASE);
 export const TIPOS_ENLACE = ['trafico', 'flujo', 'punteado'];
-const LEYENDA_TIPOS = { app: 'Hachurado: aplicación', dato: 'Gris: datos y respaldos', secreto: 'Punteado: secretos o claves', caja: 'Blanco: infraestructura', oscuro: 'Negro: destino crítico' };
+const LEYENDA_TIPOS = { app: 'Hachurado: aplicación', dato: 'Verde claro: datos y respaldos', secreto: 'Punteado: secretos o claves', caja: 'Blanco: infraestructura', oscuro: 'Negro: destino crítico' };
 const LEYENDA_ENLACES = { trafico: 'Línea fina: tráfico o consulta', flujo: 'Línea gruesa: despliegue, copia o flujo de datos', punteado: 'Punteada: relación indirecta' };
 
 export function renderDiagrama(cfg, idBase) {
@@ -76,7 +80,8 @@ export function renderDiagrama(cfg, idBase) {
     return `<rect class="zona" x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="12"/><text class="s" x="${x0 + 12}" y="${y0 + 17}">${esc(z.t)}</text>`;
   }).join('');
 
-  const cables = es.map((e, i) => `<path id="${idBase}-e${i}" class="cable flujo ${e.tipo === 'flujo' ? 'v' : e.tipo === 'punteado' ? 'r' : ''}" d="${e.d}"/>`).join('');
+  const PUNTA = { der: '9,-4.5 0,0 9,4.5', izq: '-9,-4.5 0,0 -9,4.5', aba: '-4.5,9 0,0 4.5,9', arr: '-4.5,-9 0,0 4.5,-9' };
+  const cables = es.map((e, i) => `<path id="${idBase}-e${i}" class="cable ${e.tipo === 'flujo' ? 'v' : e.tipo === 'punteado' ? 'r' : ''}" d="${e.d}"/><polygon class="punta${e.tipo === 'flujo' ? ' v' : ''}" points="${PUNTA[e.s2]}" transform="translate(${e.p2[0]} ${e.p2[1]})"/>`).join('');
   const etiquetas = es.map((e) => {
     if (!e.etiqueta) return '';
     const mxl = (e.p1[0] + e.p2[0]) / 2, myl = (e.p1[1] + e.p2[1]) / 2;
@@ -100,10 +105,13 @@ export function renderDiagrama(cfg, idBase) {
   // leyenda: nodos numerados + estilos usados
   const tiposUsados = [...new Set(nodos.map((n) => n.tipo || 'caja'))].filter((t) => t !== 'caja' || nodos.some((n) => !n.tipo));
   const enlUsados = [...new Set(es.map((e) => e.tipo || 'trafico'))];
+  // Un estilo solo se explica si hay otro del que distinguirlo o si el diagrama le da un significado.
+  const explicar = (usados) => (usados.length > 1 ? usados : usados.filter((k) => cfg.leyenda?.[k]));
   const estilos = [
-    ...enlUsados.map((k) => `<li class="le l-${k}">${esc((cfg.leyenda && cfg.leyenda[k]) || LEYENDA_ENLACES[k])}</li>`),
-    ...tiposUsados.map((k) => `<li class="le sw sw-${k}">${esc((cfg.leyenda && cfg.leyenda[k]) || LEYENDA_TIPOS[k])}</li>`),
-  ].join('');
+    ...explicar(enlUsados).map((k) => ({ clase: `l-${k}`, texto: cfg.leyenda?.[k] || LEYENDA_ENLACES[k] })),
+    ...explicar(tiposUsados).map((k) => ({ clase: `sw sw-${k}`, texto: cfg.leyenda?.[k] || LEYENDA_TIPOS[k] })),
+  ];
   const nodosLey = numerados.map((x) => `<li data-nodo="${x.id}"><b>${x.n}. ${esc(x.t)}</b> ${esc(x.info)}</li>`).join('');
-  return { svg, leyenda: `${nodosLey ? `<ol class="ln">${nodosLey}</ol>` : ''}<ul class="ls">${estilos}</ul>` };
+  const estilosLey = estilos.map((e) => `<li class="le ${e.clase}">${esc(e.texto)}</li>`).join('');
+  return { svg, ancho: W, alto: H, numerados, estilos, leyenda: `${nodosLey ? `<ol class="ln">${nodosLey}</ol>` : ''}${estilosLey ? `<ul class="ls">${estilosLey}</ul>` : ''}` };
 }

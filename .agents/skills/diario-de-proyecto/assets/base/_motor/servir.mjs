@@ -1,8 +1,12 @@
+// Catálogo local: node _motor/servir.mjs [puerto]
+// Guarda marcas y anotaciones en .manuales/estado.json y crea a pedido las descargas en PDF, Word y LaTeX.
 import { createServer } from 'node:http';
 import { createReadStream } from 'node:fs';
 import { mkdir, readFile, realpath, rename, stat, writeFile } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buscar } from './coleccion.mjs';
+import { ENTREGAS, exportar, vigente } from './conversion.mjs';
 
 const raiz = await realpath(fileURLToPath(new URL('../', import.meta.url)));
 const puerto = Number(process.argv[2] || 4317);
@@ -50,6 +54,26 @@ async function guardar(req, res) {
   await operacion;
   responder(res,204,'');
 }
+// Una conversión a la vez: dos compilaciones simultáneas del mismo documento se pisarían.
+let trabajo = Promise.resolve();
+async function descargar(req,res,slug,nombre) {
+  // Otra página abierta en el navegador no puede poner a trabajar al equipo.
+  if (['cross-site','same-site'].includes(req.headers['sec-fetch-site'])) {responder(res,403,'Solo la colección local.');return;}
+  let fuente;
+  try { fuente=buscar(slug); } catch (error) { responder(res,404,error.message);return; }
+  const formato=Object.keys(ENTREGAS).find(f=>ENTREGAS[f](slug)===nombre);
+  if (!formato) { responder(res,404,'Archivo no encontrado.');return; }
+  const listo=resolve(fuente.carpeta,'exportado',nombre);
+  if (req.method==='HEAD') { responder(res,200,'');return; }
+  const tarea=trabajo.then(()=>vigente(fuente,formato)?{archivo:listo,avisos:[]}:exportar(fuente,formato));
+  trabajo=tarea.catch(()=>{});
+  let r;
+  try { r=await tarea; } catch (error) { console.error(slug+' · '+formato+': '+error.message);responder(res,500,error.message);return; }
+  const datos=await readFile(r.archivo);
+  res.writeHead(200,{'Content-Type':'application/octet-stream','Content-Length':datos.length,'Content-Disposition':'attachment; filename="'+nombre+'"',
+    'X-Folia-Avisos':encodeURIComponent(JSON.stringify(r.avisos.slice(0,12).map(a=>a.slice(0,200)))),'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
+  res.end(datos);
+}
 async function servir(req,res) {
   if (!['localhost:'+puerto,'127.0.0.1:'+puerto].includes(req.headers.host)) { responder(res,403,'Solo localhost.');return; }
   const ruta = decodeURIComponent(new URL(req.url,'http://localhost').pathname);
@@ -65,7 +89,9 @@ async function servir(req,res) {
   if (!ruta.startsWith('/manuales/') || relativo.split('/').some(p=>!p || p.startsWith('.') || p.includes('\\') || p.includes(':'))) {
     responder(res,404,'Archivo no encontrado.');return;
   }
-  const permitido=/^(index\.html|assets\/[\w.-]+\.(?:css|js|webp|png|txt)|(?:diarios\/[a-z0-9-]+|_plantilla)\/(?:manual\.html|(?:img|configuracion)\/[\w./-]+))$/;
+  const entrega=relativo.match(/^diarios\/([a-z0-9-]+)\/exportado\/([a-z0-9-]+\.(?:pdf|docx|zip))$/);
+  if (entrega) { await descargar(req,res,entrega[1],entrega[2]);return; }
+  const permitido=/^(index\.html|assets\/[\w.-]+\.(?:css|js)|(?:diarios\/[a-z0-9-]+|_plantilla)\/(?:manual\.html|configuracion\/[\w./-]+|(?:[^/]+\/)*[^/]+\.(?:png|jpe?g|webp|gif|svg)))$/i;
   if (!permitido.test(relativo)) { responder(res,404,'Archivo no encontrado.');return; }
   let local;
   try { local=await realpath(resolve(raiz,relativo)); }
@@ -78,6 +104,7 @@ async function servir(req,res) {
   const headers={'Content-Type':adjunto?'application/octet-stream':tipos[ext]||'application/octet-stream',
     'Content-Length':info.size,'Cache-Control':'no-cache','X-Content-Type-Options':'nosniff'};
   if(adjunto)headers['Content-Disposition']='attachment';
+  if(ext==='svg')headers['Content-Security-Policy']="default-src 'none'; style-src 'unsafe-inline'; img-src data:";
   res.writeHead(200,headers);
   if(req.method==='HEAD')res.end();else createReadStream(local).on('error',()=>res.destroy()).pipe(res);
 }
@@ -86,4 +113,4 @@ const servidor=createServer((req,res)=>servir(req,res).catch(error=>{
   else res.destroy();
   if (!(error instanceof URIError)) console.error(error.message);
 }));
-servidor.listen(puerto,'127.0.0.1',()=>console.log('Manuales · http://127.0.0.1:'+puerto+'/manuales/'));
+servidor.listen(puerto,'127.0.0.1',()=>console.log('Documentación · http://127.0.0.1:'+puerto+'/manuales/'));

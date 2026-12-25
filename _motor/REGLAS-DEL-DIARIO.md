@@ -1,7 +1,7 @@
-# Reglas para escribir el diario de un proyecto
+# Reglas para escribir la documentación de un proyecto
 
-Estas reglas las sigue **cualquier agente (o persona)** que cree o modifique un diario en `la carpeta de la colección`.
-Un diario es un libro: cubierta de cuero, hojas de papel claro e índice por capítulo. Se lee **de principio a fin, en orden**.
+Estas reglas las sigue **cualquier agente (o persona)** que cree o modifique un documento de la colección.
+Un documento tiene portada, índice por capítulo y hojas en orden. Las reglas de contenido (secciones 1 y 6) valen para diarios, LaTeX y Word. Las secciones 2 a 5 describen el diario. La sección 7 explica los demás formatos.
 
 ## 1. Principios (no negociables)
 
@@ -21,31 +21,36 @@ Un diario es un libro: cubierta de cuero, hojas de papel claro e índice por cap
 8. **Funciona sin red.** Nada de CDN, fuentes ni imágenes externas. Todo local.
 
 9. **Empieza por la situación del lector.** Identifica en qué estado está, qué necesita lograr y cómo sabrá que terminó. Cada situación que requiere acciones distintas debe tener una entrada en la guía de consulta y una receta en el capítulo enlazado.
+10. **Tono de documentación técnica.** Sin adornos, bromas ni metáforas. El aspecto lo pone el motor.
 
 ## 2. Estructura de un diario
 
 ```
-la carpeta de la colección
-├─ assets/manual.css · manual.js     ← motor visual (no editar para escribir contenido)
-├─ _motor/                            ← motor y reglas (este documento)
-├─ diarios/<slug>/diario.mjs          ← EL CONTENIDO (lo único que escribes)
-├─ diarios/<slug>/img/                ← imágenes del diario
-├─ diarios/<slug>/manual.html                 ← generado (no editar a mano)
-├─ diarios/<slug>/configuracion/              ← plantillas de archivos enlazables (opcional)
-└─ index.html                         ← estantería, generada
+colección/
+├─ index.html                        ← catálogo, generado
+├─ assets/                           ← lector (no editar para escribir contenido)
+├─ _motor/                           ← motor, plantillas y estas reglas
+└─ diarios/<slug>/
+   ├─ diario.mjs                     ← la fuente: diario.mjs, documento.tex o documento.docx (solo una)
+   ├─ img/                           ← imágenes del diario
+   ├─ configuracion/                 ← plantillas de archivos enlazables (opcional)
+   ├─ manual.html                    ← lectura, generada (no editar a mano)
+   ├─ exportado/                     ← entregas en PDF, Word y LaTeX, generadas
+   ├─ anteriores/                    ← fuentes previas a una conversión
+   └─ ficha.json                     ← emblema e identificadores, si la fuente es LaTeX o Word
 ```
 
 `diarios/<slug>/diario.mjs` exporta por defecto `{ slug, marca, titulo, emblema, descripcion, pie, portada, situaciones, capitulos }`.
 Parte siempre de `_motor/plantilla/diario.mjs` (se ve en `_plantilla/manual.html` con `node _motor/construir.mjs plantilla`).
 
-Orden recomendado de capítulos (omite los que no apliquen): **Instalar → Actualizar → Estado → Arquitectura → Datos/Seguridad → Flujo (simuladores) → Recuperación (concentrador + un capítulo por situación) → Custodia → Riesgos → Archivos**.
+Orden recomendado de capítulos (omite los que no apliquen): **Instalar → Actualizar → Estado → Arquitectura → Datos/Seguridad → Flujo (etapas) → Recuperación (concentrador + un capítulo por situación) → Custodia → Riesgos → Archivos**.
 El campo histórico `posit` identifica el capítulo en las hojas interiores y admite hasta 18 caracteres.
 
 ## 3. Tipos de capítulo
 
-- `d.pasos({...})` — **procedimiento**. Genera: hoja de apertura (resumen de todos los pasos) + **una hoja por paso** + hoja de cierre con sello.
-  Cada paso: `{ fase?, titulo, donde, tiempo?, opcional?, resumen, puntos?, cmds?, aviso?, listo? }`.
-  `donde` ∈ `equipo | github | vps | cloudflare | google | proxy | bobeda | dti`. `fase` se escribe en el primer paso de cada fase.
+- `d.pasos({...})` — **procedimiento**. Genera: hoja de apertura (resumen de todos los pasos) + **una hoja por paso** + hoja de cierre.
+  Cada paso: `{ fase?, titulo, donde?, tiempo?, opcional?, resumen, puntos?, cmds?, aviso?, bloques?, listo? }`.
+  `donde` ∈ `equipo | github | vps | cloudflare | google | proxy | bobeda | dti`, o una frase breve si el lugar es otro. `bloques` admite figuras, tablas y cualquier primitiva. `fase` se escribe en el primer paso de cada fase.
   `porHoja: 2` solo si los pasos son diminutos. El cierre admite `finalTexto` y un `resumenFinal: ['…', '…']` opcional.
 - `d.capitulo({...})` — **explicación**. Lista de `d.hoja({ titulo, bloques })`; cada hoja es una idea.
 
@@ -60,21 +65,22 @@ El motor añade una página en blanco al final de cada capítulo, incluido el ú
 |---|---|
 | Párrafo, subtítulo, viñetas, numeración | `d.p`, `d.sub`, `d.lista`, `d.numerada` |
 | Aviso (info / precaución / riesgo real) | `d.aviso('info' \| 'ojo' \| 'alerta', html)` |
-| Anotación manuscrita, cita, separador | `d.nota`, `d.cita`, `d.orn` |
+| Nota al margen, cita, separador | `d.nota`, `d.cita`, `d.orn` |
 | Comando copiable | `d.codigo(texto, { titulo })` |
 | Lista de comprobación opcional, con casillas persistentes | `d.checklist([...])` |
-| Tabla | `d.tabla({ cab, filas })` |
+| Tabla, con título opcional | `d.tabla({ cab, filas, pie })` |
+| Fórmula en notación LaTeX, destacada o dentro de una frase | ``d.formula(String.raw`…`, { n: 1 })``, `<math>E = mc^2</math>` |
 | **Diagrama** (nodos en cuadrícula; el motor traza cables, numeración y leyenda) | `d.diagrama({ alt, pie, nodos, enlaces, zonas })` |
 | SVG propio (último recurso) | `d.svg({ html, viewBox, alt, pie })` |
-| **Imagen** (en `img/`, con `alt`) | `d.imagen({ src: 'img/x.png', alt, pie, rotar })` |
+| **Imagen** (en `img/`, con `alt`) | `d.imagen({ src: 'img/x.png', alt, pie })` |
 | Tarjetas de estado (con recuento inmediato) | `d.resumenEstados()` + `d.estados([{ k, t, d, etiqueta }])` |
 | Qué dato se guarda y cómo | `d.datos(items, { grupos })` |
 | Riesgos con nivel | `d.riesgos([{ nivel: 'alto' \| 'medio' \| 'bajo', html }])` |
 | Archivos descargables | `d.archivos([{ href, nombre, desc, ico }])` |
-| Simulador de etapas con «probar qué pasa si falla…» | `d.sim(id, { exitoT, exito, etapas })` |
+| Proceso por etapas: qué ocurre y qué pasa si falla | `d.sim(id, { exitoT, exito, etapas })` |
 | Dos entradas consecutivas | `d.par(a, b)` |
 
-Todo texto admite HTML mínimo: `<strong> <em> <code> <a href="#hoja">`. Nada de `<script>`, `<style>`, `style="…"` ni clases propias (el verificador lo rechaza).
+Todo texto admite HTML mínimo: `<strong> <em> <code> <math> <a href="#hoja">` y enlaces `https://`. Nada de `<script>`, `<style>`, `style="…"` ni clases propias (el verificador lo rechaza).
 
 ### Diagramas
 
@@ -100,11 +106,11 @@ Todo texto admite HTML mínimo: `<strong> <em> <code> <a href="#hoja">`. Nada de
 
 Cada página tiene una sola caja de lectura. Usa `d.hoja({ cols: 1, bloques: [...] })` para instrucciones, diagramas y tablas. Usa `cols: 2` para texto que se pueda leer en columnas cortas. La opción omitida y el valor histórico `auto` se interpretan como una columna. Un valor distinto de 1 o 2 en una definición nueva produce un error.
 
-Inserta el contenido con las primitivas de la sección 4, en orden de lectura. La opción `ancho: true` cruza las dos columnas dentro de la misma página. Las agrupaciones antiguas con `d.par` se leen como dos entradas consecutivas. Al estrechar la ventana, el libro muestra un solo folio y el texto pasa a una columna en teléfonos.
+Inserta el contenido con las primitivas de la sección 4, en orden de lectura. La opción `ancho: true` cruza las dos columnas dentro de la misma página. Las agrupaciones antiguas con `d.par` se leen como dos entradas consecutivas. Al estrechar la ventana, la lectura muestra una sola hoja y el texto pasa a una columna en teléfonos.
 
 ### Marcas personales del lector
 
-En modo Mano, arrastra hacia abajo para avanzar hacia el final del folio o hacia arriba para volver al inicio. Arrastra de lado para pasar la hoja. La rueda y el trackpad solo desplazan el contenido del folio. Usa el arrastre lateral, los botones o las flechas para cambiar de página. La barra también permite destacar texto en cuatro colores y pegar pósits. Cada pósit se edita sobre el folio y se mueve por su tira superior. Su pestaña numerada abre la página y enfoca la nota. El navegador guarda el texto, la posición y los destacados. Durante la sesión, Deshacer (`Ctrl+Z`) y Rehacer (`Ctrl+R`, `Ctrl+Y` o `Ctrl+Mayús+Z`) recorren los cambios de anotaciones del diario.
+En modo Leer, la rueda y el trackpad desplazan el contenido de la hoja. Las páginas cambian con los botones, las flechas del teclado o un deslizamiento lateral en pantallas táctiles. La barra también permite destacar texto en cuatro colores y pegar pósits. Cada pósit se edita sobre la hoja y se mueve por su tira superior. Su pestaña numerada abre la página y enfoca la nota. El navegador guarda el texto, la posición y los destacados. Durante la sesión, Deshacer (`Ctrl+Z`) y Rehacer (`Ctrl+R`, `Ctrl+Y` o `Ctrl+Mayús+Z`) recorren los cambios. Las marcas son personales y no se exportan.
 
 Configura las herramientas por hoja o procedimiento con `d.destacado()` y `d.posit()`. Las definiciones anteriores pueden seguir usando `d.subrayado()` y `d.notaPersonal()`. Usa `d.nota(texto)` para las notas del autor. Los diagramas se ajustan al folio al abrirlo. **Ampliar diagrama** permite recorrer los detalles dentro de la página y **Ajustar a la página** recupera la vista completa.
 
@@ -117,7 +123,7 @@ Configura las herramientas por hoja o procedimiento con `d.destacado()` y `d.pos
 
 - Abre la portada con el propósito del manual. En `situaciones`, usa tareas reconocibles y una frase sobre el resultado. La ruta y los estados opcionales aparecen en la ficha del proyecto.
 - El índice y los resúmenes de pasos se generan desde los títulos. Escribe «Restaura una copia» o «Dónde se guardan los archivos» cuando esas sean las preguntas que trae el lector.
-- Al pasar de pliego, una hoja gira brevemente desde el lomo. El texto se presenta completo de inmediato. Los diagramas permanecen quietos y los simuladores arrancan bajo demanda. Respeta la preferencia de movimiento reducido.
+- El documento no lleva animaciones, sonido ni controles que oculten contenido. Lo que se lee en pantalla es lo mismo que se imprime.
 
 
 - En la primera hoja del capítulo, usa la `bajada` para decir qué logrará el lector. Estima la duración solo si puedes respaldarla y le sirve para planificar.
@@ -126,41 +132,74 @@ Configura las herramientas por hoja o procedimiento con `d.destacado()` y `d.pos
 - En recetas complejas, usa `resumenFinal` con dos a cuatro viñetas solo si ayudan a retomar el trabajo. Recupera una decisión, una precaución o la ruta siguiente. Evita repetir los pasos y deja el cierre breve cuando la receta sea simple.
 - Si el objetivo explícito del capítulo es aprender, puedes incluir una pregunta breve de repaso y una respuesta consultable. La práctica de recuperar información de memoria ha mejorado el recuerdo diferido de textos en estudios experimentales. [Roediger y Karpicke](https://doi.org/10.1111/j.1467-9280.2006.01693.x)
 - Un `aviso('alerta')` solo para pérdida de datos o seguridad; si todo es alerta, nada lo es.
-- `nota` (manuscrita): máximo una frase corta por hoja.
+- `nota` (al margen): máximo una frase corta por hoja.
 - Comandos: uno por línea, sin salida esperada mezclada; si hay variables, usa `<marcador>` y explícalo en el resumen.
 - Textos de estado deben coincidir con la verdad del repositorio: revisa el código, `docs/` y la bitácora antes de afirmar.
-- Identidad: paleta de cuero y pergamino (no cambiarla); estados con glifos/tramas, no solo color.
+- Identidad: fondo blanco, un color de acento y estados con signo y texto, no solo color. No cambies los estilos por documento.
 
-## 7. Cómo construir y verificar
+## 7. Documentos LaTeX y Word
+
+Escribe en LaTeX o Word cuando el resultado principal sea un documento formal o lo editen personas que usan esas herramientas. Parte de `_motor/plantilla/documento.tex` o de su versión Word:
 
 ```
-node _motor/construir.mjs                      # todos los diarios + estantería
+node .agents/skills/diario-de-proyecto/scripts/nuevo.mjs . <slug> --como=latex
+node .agents/skills/diario-de-proyecto/scripts/nuevo.mjs . <slug> --como=word
+```
+
+Usa estos elementos para que el documento se pueda convertir en diario y volver:
+
+| Elemento | LaTeX | Word |
+|---|---|---|
+| Capítulo | `\section` | Título 1 |
+| Hoja | `\subsection` | Título 2 |
+| Subtítulo dentro de una hoja | `\subsubsection` | Título 3 |
+| Paso de un procedimiento | `\subsection` seguida del entorno `contexto` | Título 2 seguido del estilo Contexto |
+| Resumen | `abstract` | Abstract |
+| Recuadros | `aviso`, `precaucion`, `alerta`, `nota`, `entradilla`, `cierre` | Aviso, Precaución, Alerta, Nota al margen, Entradilla, Cierre |
+| Casillas | `comprobacion` con un `itemize` | Comprobación |
+| Código con título | `\begin{Verbatim}[label={…}]` | Título de código y Source Code |
+
+- `contexto` dice dónde se hace el paso, cuánto tarda y, si corresponde, «Opcional» o la fase: `Tu equipo · 5 min · Opcional · Fase: Preparar`. Las partes van separadas por « · ».
+- Un diagrama se define con `d.diagrama` en un diario. Al convertir a LaTeX o Word viaja como figura y conserva su definición. No sustituyas esa imagen si quieres recuperarlo editable.
+- En Word aplica estilos de párrafo. Un color o una negrita aplicados a mano no indican qué función cumple el texto.
+
+### Convertir sin reescribir
+
+- **Exportar** crea una copia para entregar y no cambia la fuente: `node _motor/exportar.mjs <slug> <pdf|word|latex|todo>`.
+- **Convertir** cambia el formato de la fuente y guarda la anterior: `node _motor/convertir.mjs <slug> <diario|latex|word>`.
+- **Importar** incorpora un `.docx`, `.tex` o `.md`: `node _motor/importar.mjs <archivo> <slug> [--como=latex|word] [--reemplazar]`.
+
+Lee los avisos. Cada uno nombra algo que no tiene equivalente en el destino. Resuélvelo en la fuente nueva. No copies el contenido a mano de un formato a otro.
+
+## 8. Cómo construir y verificar
+
+```
+node _motor/construir.mjs                      # todos los documentos y el catálogo
 node _motor/construir.mjs <slug>               # solo uno
 node _motor/construir.mjs plantilla            # vista previa de la plantilla
 node _motor/verificar.mjs diarios/<slug>/manual.html   # solo el verificador
 ```
 
-El constructor **falla** (código 1) por: campos faltantes, ids repetidos o no kebab-case, posit > 18 caracteres, paso sin título/resumen/`donde`,
-hoja de más de 5.200 caracteres, enlace interno a una hoja inexistente, imagen faltante o sin `alt`, simulador con icono inexistente,
+El constructor **falla** (código 1) por: campos faltantes, ids repetidos o no kebab-case, posit > 18 caracteres, paso sin título o contenido,
+hoja con varios bloques y más de 5.200 caracteres, enlace interno a una hoja inexistente, imagen faltante o sin `alt`,
 recurso externo, estilo/script en línea y posibles secretos. **Avisa** ante una hoja larga, más de un diagrama por hoja, un diagrama sin pie o un archivo enlazado que no existe.
-**Arregla todos los errores y revisa todos los avisos** antes de dar el diario por terminado.
+**Arregla todos los errores y revisa todos los avisos** antes de dar el documento por terminado.
 
-Después de construir, **míralo** (servidor local, p. ej. `python -m http.server` en `la carpeta de la colección`, y abre `diarios/<slug>/manual.html`):
-portada, índice, un paso, el diagrama, un simulador, y un folio con dos columnas. Detén el servidor al terminar.
+Después de construir, **míralo** con `node _motor/servir.mjs`: portada, índice, un paso, un diagrama y una hoja con dos columnas. Si vas a entregar un PDF o un Word, ábrelo también. Detén el servidor al terminar.
 
-## 8. Lo que NO debes hacer
+## 9. Lo que NO debes hacer
 
-- Editar a mano `diarios/<slug>/manual.html`, `index.html`, `assets/manual.css` o `assets/manual.js` para añadir contenido. Si falta una primitiva, **pídela/propónla** (se añade al motor), no la imites con HTML.
-- Dejar texto de plantilla («Quiero hacer X», `AAAA-MM-DD`) en un diario real.
+- Editar a mano `diarios/<slug>/manual.html`, `index.html`, `exportado/`, `assets/manual.css` o `assets/manual.js` para añadir contenido. Si falta una primitiva, **pídela/propónla** (se añade al motor), no la imites con HTML.
+- Dejar texto de plantilla («Título del documento», `AAAA-MM-DD`) en un documento real.
 - Afirmar que algo está desplegado, cifrado o verificado sin evidencia.
+- Mantener dos fuentes en la misma carpeta. El motor se detiene si encuentra más de una.
 
-## 9. Lista final antes de entregar
+## 10. Lista final antes de entregar
 
 - [ ] `node _motor/construir.mjs` termina con ✓ y sin avisos sin justificar.
 - [ ] Cada capítulo se puede leer de corrido, sin pestañas ni submenús.
 - [ ] Cada situación enlaza a una receta concreta. Las salidas, casillas y viñetas finales ayudan a actuar o a retomar el trabajo.
-- [ ] El motor dejó una página en blanco después de cada capítulo.
 - [ ] Estados (`ok/pend/no`) coinciden con la realidad del repositorio.
 - [ ] No hay secretos, datos personales ni marcas inventadas.
-- [ ] Revisado en el navegador en 1 y 2 columnas.
+- [ ] Revisado en el navegador en 1 y 2 columnas, y en el formato en que se entrega.
 - [ ] Informé al usuario qué cambió y qué quedó sin verificar.

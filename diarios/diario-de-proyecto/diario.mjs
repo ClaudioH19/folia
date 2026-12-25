@@ -1,109 +1,206 @@
-﻿import { d } from '../../_motor/bloques.mjs';
+import { d } from '../../_motor/bloques.mjs';
 
 export default {
   slug: 'diario-de-proyecto',
-  marca: 'Diario de proyecto',
-  titulo: 'Cómo leer y escribir un diario de proyecto',
+  marca: 'Folia',
+  titulo: 'Cómo leer, escribir y convertir documentos',
   emblema: 'libro',
-  descripcion: 'Abre un libro en la sala, añade el manual de otro proyecto o corrige una receta que ha cambiado.',
+  descripcion: 'Abre un documento, escribe uno nuevo, cámbialo de formato o entrégalo en PDF, Word o LaTeX.',
   portada: {
-    sup: 'Manuales de la colección',
-    lead: '¿Tienes la colección en tu equipo y buscas un libro? ¿Tienes un proyecto que aún no figura en el estante? Elige tu caso en la <a href="#rutas">guía de consulta</a>. También puedes volver a una receta para ponerla al día.',
+    sup: 'Documentación de proyectos',
+    lead: 'Cada documento se escribe una sola vez, como diario, en LaTeX o en Word. Después puedes leerlo en el navegador, entregarlo en otro formato o seguir escribiéndolo en otro. Elige tu caso en la <a href="#rutas">guía de consulta</a>.',
   },
   situaciones: [
-    { cap: 'abrir-sala', t: 'Tengo la colección y quiero abrir un libro', d: 'Entra en la sala local y reconoce el diario por el título de su portada.' },
-    { cap: 'crear-diario', t: 'Tengo el manual en otro proyecto y quiero añadirlo al estante', d: 'Convierte una tarea del proyecto en una receta que puedas abrir desde su propio lomo.' },
-    { cap: 'actualizar-diario', t: 'Un paso del diario ya no coincide con el proyecto', d: 'Corrige la receta y comprueba que el enlace habitual lleva al paso actualizado.' },
+    { cap: 'abrir-documento', t: 'Quiero leer un documento de la colección', d: 'Abre el catálogo y elige el documento por su título.' },
+    { cap: 'crear-documento', t: 'Tengo un proyecto sin documentar', d: 'Crea un diario, un documento LaTeX o uno de Word a partir de su plantilla.' },
+    { cap: 'importar-documento', t: 'Ya tengo el documento en Word, LaTeX o Markdown', d: 'Incorpóralo a la colección sin volver a escribirlo.' },
+    { cap: 'exportar-documento', t: 'Me piden el documento en PDF, Word o LaTeX', d: 'Crea una copia para entregar. La fuente no cambia.' },
+    { cap: 'convertir-documento', t: 'Quiero seguir escribiendo en otro formato', d: 'Cambia la fuente de diario a LaTeX o Word, o de vuelta a diario.' },
+    { cap: 'actualizar-documento', t: 'Un paso ya no coincide con el proyecto', d: 'Corrige la fuente y vuelve a generar la lectura.' },
   ],
   capitulos: [
     d.pasos({
-      id: 'abrir-sala', posit: 'Abrir la sala', etiqueta: 'Lectura', titulo: 'Abre un libro desde la sala',
-      bajada: 'Con la colección ya compilada, puedes llegar a la portada del libro en un par de minutos.',
-      antes: [d.p('Necesitas un navegador. Para usar el servidor local, abre una terminal en la carpeta que contiene <code>_motor</code> e <code>index.html</code>. Necesitas Node.js 18 o posterior.')],
+      id: 'abrir-documento', posit: 'Leer', etiqueta: 'Lectura', titulo: 'Abre un documento del catálogo',
+      antes: [d.p('Necesitas Node.js 18 o posterior y una terminal abierta en la carpeta que contiene <code>_motor</code>.')],
       pasos: [
         {
-          titulo: 'Inicia el servidor de la colección', donde: 'equipo',
-          resumen: 'Ejecuta el comando, deja abierta la terminal y abre la dirección que imprime. El puerto habitual es 4317. Si ya tienes esta colección en marcha, usa su dirección.',
+          titulo: 'Inicia el catálogo', donde: 'equipo',
+          resumen: 'Ejecuta el comando, deja abierta la terminal y abre la dirección que imprime.',
           cmds: [{ t: 'Desde la colección', c: 'node _motor/servir.mjs' }],
-          puntos: ['Si el puerto pertenece a otra colección, ejecuta <code>node _motor/servir.mjs 4318</code> y abre la dirección que imprima la consola.'],
-          aviso: { tipo: 'info', texto: 'Si solo quieres leer el HTML, abre <code>index.html</code> en el navegador y sigue desde la entrada de la sala.' },
+          puntos: ['Si el puerto 4317 está ocupado, añade otro: <code>node _motor/servir.mjs 4318</code>.'],
+          aviso: { tipo: 'info', texto: 'También puedes abrir <code>index.html</code> sin servidor. En ese caso solo se descargan los archivos que ya hayas exportado.' },
         },
         {
-          titulo: 'Entra en la sala de lectura', donde: 'equipo',
-          resumen: 'En la dirección local, pulsa <strong>Entrar a la sala</strong> en la portada <strong>Manuales</strong>. Si el navegador muestra una lista de libros, puedes elegir el título directamente.',
-        },
-        {
-          titulo: 'Abre el libro por su título', donde: 'equipo',
-          resumen: 'Apunta al lomo y haz clic cuando aparezca el título que buscas. Para abrir este libro, busca <strong>Diario de proyecto</strong>.',
-          puntos: ['Con teclado, usa Tab hasta enfocar el libro y pulsa Enter.', 'En una pantalla táctil, toca el lomo y pulsa <strong>Abrir diario</strong>.'],
+          titulo: 'Abre el documento por su título', donde: 'equipo',
+          resumen: 'El título abre la lectura en el navegador. Los botones PDF, Word y LaTeX descargan una copia.',
+          puntos: ['Pasa las páginas con los botones o con las flechas del teclado.', '<strong>Destacar</strong> marca texto y <strong>Pósit</strong> pega una nota tuya sobre la página.'],
         },
       ],
-      final: 'Libro abierto', finalTexto: 'El atajo <strong>Volver a la sala</strong> te devuelve al estante para elegir otro título.',
+      final: 'Documento abierto', finalTexto: 'El icono de carpeta te devuelve al catálogo.',
     }),
     d.pasos({
-      id: 'crear-diario', posit: 'Crear un diario', etiqueta: 'Primera edición', titulo: 'Crea un diario desde otro proyecto',
-      bajada: 'Lleva una tarea documentada a un libro propio. El tiempo de redacción depende de lo que necesites comprobar en el proyecto.',
-      antes: [d.p('Necesitas Node.js 18 o posterior, el manual o las notas del proyecto y una carpeta de destino vacía o una colección existente. El ejemplo usa <code>huerto</code> como nombre de carpeta del libro. Elige uno libre, en minúsculas y con guiones entre palabras.')],
+      id: 'crear-documento', posit: 'Crear', etiqueta: 'Primera edición', titulo: 'Crea un documento nuevo',
+      bajada: 'Elige el formato en que te resulte más cómodo escribir. Podrás cambiarlo después.',
+      antes: [
+        d.tabla({ cab: ['Si prefieres…', 'Usa'], filas: [
+          ['Una guía por pasos para leer en pantalla, con diagramas escritos como texto', 'Diario'],
+          ['Un documento formal, con ecuaciones y bibliografía', 'LaTeX'],
+          ['Escribir con otras personas en un procesador de texto', 'Word'],
+        ] }),
+        d.p('El ejemplo usa <code>huerto</code> como nombre de la carpeta. Elige uno en minúsculas y con guiones entre palabras.'),
+      ],
       pasos: [
         {
-          titulo: 'Abre la skill desde el proyecto de origen', donde: 'equipo',
-          resumen: 'Abre Codex o Claude Code en el proyecto que quieres documentar. Invoca <code>$diario-de-proyecto</code> en Codex o <code>/diario-de-proyecto</code> en Claude Code.',
-          puntos: ['Si falta la skill, ejecuta este comando desde la colección que la contiene y abre una sesión nueva en el proyecto de origen. El README incluye la instalación desde GitHub.'],
-          cmds: [{ t: 'Desde la colección de la skill', c: 'node .agents/skills/diario-de-proyecto/scripts/instalar.mjs' }],
+          titulo: 'Crea el documento desde la plantilla', donde: 'equipo',
+          resumen: 'Ejecuta uno de estos comandos. La consola imprime la ruta del archivo que vas a editar.',
+          cmds: [
+            { t: 'Diario', c: 'node .agents/skills/diario-de-proyecto/scripts/nuevo.mjs . huerto' },
+            { t: 'Documento LaTeX', c: 'node .agents/skills/diario-de-proyecto/scripts/nuevo.mjs . huerto --como=latex' },
+            { t: 'Documento Word', c: 'node .agents/skills/diario-de-proyecto/scripts/nuevo.mjs . huerto --como=word' },
+          ],
         },
         {
-          titulo: 'Crea el libro en la colección de destino', donde: 'equipo',
-          resumen: 'Desde el proyecto externo, indica la carpeta donde instalaste la skill y la ruta completa de la colección. La consola imprime la ruta del archivo que vas a editar.',
-          cmds: [{ t: 'Desde el proyecto de origen', c: 'node "<ruta-a-la-skill>/scripts/nuevo.mjs" "<ruta-de-la-coleccion>" huerto' }],
-          aviso: { tipo: 'info', texto: 'Si el libro ya existe y quieres revisarlo, sigue la receta <a href="#actualizar-diario">Actualiza una receta del diario</a>.' },
+          titulo: 'Sustituye el texto de ejemplo', donde: 'equipo',
+          resumen: 'Edita el archivo que indicó la consola y borra las secciones que no necesites.',
+          puntos: [
+            'En LaTeX y Word, cada título de primer nivel será un capítulo y cada título de segundo nivel, una hoja.',
+            'En Word, usa los estilos de la plantilla: <strong>Aviso</strong>, <strong>Precaución</strong>, <strong>Alerta</strong>, <strong>Contexto</strong> y <strong>Comprobación</strong>. Así cada recuadro conserva su función al convertir.',
+            'Si lo escribe un agente, abre Codex o Claude Code en el proyecto de origen, invoca la skill <code>diario-de-proyecto</code> e indica la ruta de esta colección.',
+          ],
         },
         {
-          titulo: 'Escribe la primera receta', donde: 'equipo',
-          resumen: 'Sustituye el ejemplo de <code>diarios/huerto/diario.mjs</code> por una tarea del manual de origen. Puedes pedírselo a Codex desde el proyecto indicando la fuente y la ruta de destino.',
-          puntos: ['Pon el nombre del proyecto en <code>marca</code> y el propósito del libro en <code>titulo</code>. Conserva el <code>slug</code> que creó el comando.', 'Describe el problema del lector en <code>situaciones</code>. Haz coincidir su <code>cap</code> con el <code>id</code> de una receta <code>d.pasos</code>.', 'Ordena las acciones según el manual o el código. Junto a una acción, indica qué salida observar si de ella depende el paso siguiente.'],
-        },
-        {
-          titulo: 'Compila el nuevo diario', donde: 'equipo',
-          resumen: 'Abre la terminal en la colección de destino y usa el mismo nombre que elegiste al crear el libro. El motor genera el HTML y actualiza el estante.',
-          cmds: [{ t: 'Desde la colección de destino', c: 'node _motor/construir.mjs huerto' }],
-        },
-        {
-          titulo: 'Prueba la entrada de la guía', donde: 'equipo',
-          resumen: 'Abre el nuevo libro <a href="#abrir-sala">desde la sala</a>. En la guía de consulta, elige la situación que acabas de escribir y sigue un paso desde el resumen.',
+          titulo: 'Genera la lectura', donde: 'equipo',
+          resumen: 'El motor crea la versión para el navegador y añade el documento al catálogo.',
+          cmds: [{ t: 'Desde la colección', c: 'node _motor/construir.mjs huerto' }],
         },
       ],
-      final: 'Primera receta disponible',
-      resumenFinal: [
-        'El proyecto fuente respalda los pasos. La colección guarda el libro y sus recursos.',
-        'Si el agente no puede escribir en la colección, autoriza esa carpeta para guardar la edición.',
-        'Cuando cambie el procedimiento, vuelve a <a href="#actualizar-diario">la receta de actualización</a> para conservar los enlaces del libro.',
-      ],
+      final: 'Documento en el catálogo', finalTexto: 'Ábrelo desde el catálogo y recorre una de sus rutas para comprobarlo.',
     }),
     d.pasos({
-      id: 'actualizar-diario', posit: 'Actualizar', etiqueta: 'Nueva edición', titulo: 'Actualiza una receta del diario',
-      bajada: 'Si cambió un comando o el resultado de un paso, puedes corregir su hoja en unos minutos una vez confirmado el cambio.',
-      antes: [d.p('Ten a mano la fuente vigente del proyecto, la definición del libro en la colección y Node.js 18 o posterior.')],
+      id: 'importar-documento', posit: 'Importar', etiqueta: 'Material existente', titulo: 'Incorpora un documento que ya existe',
+      antes: [d.p('Se admiten archivos <code>.docx</code>, <code>.tex</code> y <code>.md</code>. Necesitas <a href="https://pandoc.org/installing.html">Pandoc</a>. El archivo original no se modifica.')],
       pasos: [
         {
-          titulo: 'Localiza el paso que cambió', donde: 'equipo',
-          resumen: 'Sigue la situación desde la guía y compara el paso con el manual o el código vigente del proyecto.',
+          titulo: 'Importa el archivo', donde: 'equipo',
+          resumen: 'Indica el archivo y el nombre que tendrá en la colección. Con <code>--como</code> eliges el formato en que seguirás escribiendo.',
+          cmds: [
+            { t: 'Como diario', c: 'node _motor/importar.mjs "C:/ruta/informe.docx" informe' },
+            { t: 'Conservando LaTeX', c: 'node _motor/importar.mjs "C:/ruta/articulo.tex" articulo --como=latex' },
+          ],
         },
         {
-          titulo: 'Corrige la hoja en su definición', donde: 'equipo',
-          resumen: 'Edita el paso en <code>diarios/&lt;slug&gt;/diario.mjs</code>. Si el lector necesita reconocer una salida para continuar, descríbela junto a la instrucción.',
-          puntos: ['Conserva el identificador del capítulo y la posición del paso si quieres mantener su enlace.'],
-        },
-        {
-          titulo: 'Regenera el libro corregido', donde: 'equipo',
-          resumen: 'Desde la colección, compila con el nombre de la carpeta del diario. Este comando actualiza el libro que estás leyendo. Para otro volumen, cambia el último argumento.',
-          cmds: [{ t: 'Desde la colección', c: 'node _motor/construir.mjs diario-de-proyecto' }],
-        },
-        {
-          titulo: 'Recorre la ruta de la corrección', donde: 'equipo',
-          resumen: 'Vuelve a abrir el diario desde la sala. Sigue la situación y elige el paso corregido en el resumen del procedimiento. Usa el atajo <strong>Índice</strong> para regresar.',
+          titulo: 'Revisa los avisos', donde: 'equipo',
+          resumen: 'La consola enumera lo que no tiene equivalente, como un dibujo de TikZ o una celda combinada. Resuélvelo en la fuente nueva.',
+          puntos: ['Compara también las tablas y las figuras con el original antes de darlo por reemplazado.'],
         },
       ],
-      final: 'Corrección comprobada', finalTexto: 'La misma situación de la guía lleva a la receta revisada.',
+      final: 'Documento incorporado', finalTexto: 'La importación genera también la lectura y lo añade al catálogo.',
+    }),
+    d.pasos({
+      id: 'exportar-documento', posit: 'Exportar', etiqueta: 'Entrega', titulo: 'Entrega un documento en PDF, Word o LaTeX',
+      antes: [
+        d.p('Desde el catálogo basta con pulsar <strong>PDF</strong>, <strong>Word</strong> o <strong>LaTeX</strong>. Usa la terminal si quieres crear varias entregas a la vez.'),
+        d.tabla({ cab: ['Para obtener', 'Necesitas'], filas: [
+          ['Word y LaTeX', 'Pandoc'],
+          ['PDF', 'Pandoc y una distribución LaTeX (TeX Live o MiKTeX)'],
+          ['Documentos con diagramas', 'Además, Edge, Chrome o Chromium'],
+        ] }),
+      ],
+      pasos: [
+        {
+          titulo: 'Crea las entregas', donde: 'equipo',
+          resumen: 'Los archivos quedan en <code>diarios/&lt;slug&gt;/exportado/</code>. Un PDF tarda cerca de medio minuto.',
+          cmds: [{ t: 'Un formato', c: 'node _motor/exportar.mjs huerto pdf' }, { t: 'Los tres formatos', c: 'node _motor/exportar.mjs huerto todo' }],
+          puntos: ['LaTeX se entrega en un ZIP con las figuras y la clase <code>folia.cls</code>. Puedes subirlo a Overleaf y compilarlo con LuaLaTeX.'],
+        },
+        {
+          titulo: 'Revisa el archivo antes de enviarlo', donde: 'equipo',
+          resumen: 'Ábrelo y comprueba la portada, una tabla y una figura.',
+          puntos: ['En Word, sitúate en el índice y pulsa F9 para añadir los números de página.'],
+        },
+      ],
+      final: 'Entrega lista', finalTexto: 'Sigue editando la fuente. Las entregas se vuelven a crear cuando cambia.',
+    }),
+    d.pasos({
+      id: 'convertir-documento', posit: 'Convertir', etiqueta: 'Cambio de formato', titulo: 'Cambia el formato en que escribes',
+      bajada: 'Convertir cambia la fuente del documento. Para entregar una copia, <a href="#exportar-documento">expórtalo</a>.',
+      pasos: [
+        {
+          titulo: 'Convierte la fuente', donde: 'equipo',
+          resumen: 'Indica el documento y el formato nuevo. La versión anterior se guarda en <code>diarios/&lt;slug&gt;/anteriores/</code>.',
+          cmds: [
+            { t: 'De diario a LaTeX', c: 'node _motor/convertir.mjs huerto latex' },
+            { t: 'A Word', c: 'node _motor/convertir.mjs huerto word' },
+            { t: 'De vuelta a diario', c: 'node _motor/convertir.mjs huerto diario' },
+          ],
+        },
+        {
+          titulo: 'Sigue editando el archivo nuevo', donde: 'equipo',
+          resumen: 'La consola indica qué archivo editar. Cuando lo cambies, <a href="#actualizar-documento">vuelve a generar la lectura</a>.',
+          aviso: { tipo: 'ojo', texto: 'Mantén una sola fuente por carpeta. Si dejas a la vez <code>diario.mjs</code> y <code>documento.docx</code>, el motor se detiene para no elegir por ti.' },
+        },
+      ],
+      final: 'Formato cambiado',
+      resumenFinal: ['Para saber qué se conserva en cada formato, consulta <a href="#equivalencias">las equivalencias</a>.', 'Para deshacer el cambio, devuelve a la carpeta del documento los archivos guardados en <code>anteriores/</code> y retira la fuente nueva.'],
+    }),
+    d.pasos({
+      id: 'actualizar-documento', posit: 'Actualizar', etiqueta: 'Nueva edición', titulo: 'Actualiza un documento',
+      antes: [d.p('Ten a mano la fuente vigente del proyecto: el manual, el código o la configuración que cambió.')],
+      pasos: [
+        {
+          titulo: 'Corrige la fuente', donde: 'equipo',
+          resumen: 'Edita <code>diario.mjs</code>, <code>documento.tex</code> o <code>documento.docx</code> en <code>diarios/&lt;slug&gt;/</code>.',
+          puntos: ['En un diario, conserva el <code>id</code> del capítulo para que sigan funcionando los enlaces y las anotaciones.', 'Si recibiste un Word corregido por otra persona, incorpóralo con <code>node _motor/importar.mjs &lt;archivo&gt; &lt;slug&gt; --reemplazar</code>. Conserva el formato que ya tenía el documento.'],
+        },
+        {
+          titulo: 'Vuelve a generar la lectura', donde: 'equipo',
+          resumen: 'Construye el documento y recorre la parte que cambiaste.',
+          cmds: [{ t: 'Desde la colección', c: 'node _motor/construir.mjs huerto' }],
+        },
+      ],
+      final: 'Edición al día', finalTexto: 'La próxima descarga en PDF, Word o LaTeX ya incluirá el cambio.',
+    }),
+    d.capitulo({
+      id: 'equivalencias', posit: 'Equivalencias', etiqueta: 'Consulta', titulo: 'Qué se conserva en cada formato',
+      hojas: [
+        d.hoja({ titulo: 'De una fuente a cualquier formato', bloques: [
+          d.diagrama({
+            alt: 'Diario, LaTeX, Word y Markdown entran al convertidor, que produce la lectura en el navegador, PDF, Word y LaTeX.',
+            pie: 'Todos los formatos pasan por la misma estructura, así que cualquiera puede convertirse en otro.',
+            nodos: [
+              { id: 'd', c: 0, f: 0, t: 'Diario', ls: ['diario.mjs'] },
+              { id: 'l', c: 0, f: 1, t: 'LaTeX', ls: ['documento.tex'] },
+              { id: 'w', c: 0, f: 2, t: 'Word', ls: ['documento.docx'] },
+              { id: 'x', c: 1, f: 1, t: 'Convertidor', ls: ['estructura común'] },
+              { id: 'n', c: 2, f: 0, t: 'Navegador', ls: ['manual.html'] },
+              { id: 'p', c: 2, f: 1, t: 'PDF' },
+              { id: 'e', c: 2, f: 2, t: 'Word y LaTeX' },
+            ],
+            enlaces: [{ de: 'd', a: 'x' }, { de: 'l', a: 'x' }, { de: 'w', a: 'x' }, { de: 'x', a: 'n' }, { de: 'x', a: 'p' }, { de: 'x', a: 'e' }],
+          }),
+        ] }),
+        d.hoja({ titulo: 'Cómo se escribe cada elemento', bloques: [
+          d.tabla({ cab: ['Elemento', 'Diario', 'LaTeX', 'Word'], filas: [
+            ['Capítulo', '<code>d.capitulo</code>', '<code>\\section</code>', 'Título 1'],
+            ['Hoja', '<code>d.hoja</code>', '<code>\\subsection</code>', 'Título 2'],
+            ['Paso', '<code>d.pasos</code>', '<code>\\subsection</code> y <code>contexto</code>', 'Título 2 y Contexto'],
+            ['Aviso', '<code>d.aviso</code> info', '<code>aviso</code>', 'Aviso'],
+            ['Precaución', '<code>d.aviso</code> ojo', '<code>precaucion</code>', 'Precaución'],
+            ['Alerta', '<code>d.aviso</code> alerta', '<code>alerta</code>', 'Alerta'],
+            ['Casillas', '<code>d.checklist</code>', '<code>comprobacion</code>', 'Comprobación'],
+            ['Fórmula', '<code>d.formula</code>', '<code>equation</code>', 'Ecuación'],
+          ] }),
+        ] }),
+        d.hoja({ titulo: 'Qué cambia al convertir', bloques: [
+          d.lista([
+            '<strong>Diagramas.</strong> Viajan como figuras y vuelven editables al diario, mientras nadie sustituya la imagen.',
+            '<strong>Tarjetas de datos y archivos.</strong> Pasan a tabla y lista. Al volver al diario siguen así, sin sus iconos.',
+            '<strong>Dos columnas.</strong> Un documento no las guarda: la hoja vuelve con una.',
+            '<strong>Dibujos de TikZ.</strong> Se conservan mientras la fuente sea LaTeX. Hacia otros formatos se omiten con un aviso.',
+            '<strong>Destacados y pósits.</strong> Son personales y no se exportan.',
+          ]),
+        ] }),
+      ],
     }),
   ],
 };

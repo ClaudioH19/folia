@@ -5,11 +5,11 @@ _motor/_anterior/
 _plantilla/
 graphify-out/
 notas/graphify/
-assets/three-r170.min.js
-docs/portada.webp
-docs/diario-ejemplo.webp
+docs/*.webp
 docs/ejemplo.html
 index.html
 diarios/*/manual.html
 diarios/*/configuracion/
+diarios/*/exportado/
+diarios/*/anteriores/
 *.zip

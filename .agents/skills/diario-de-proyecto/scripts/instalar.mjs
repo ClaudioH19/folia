@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, realpathSync } from 'node:fs';
+import { cpSync, mkdirSync, realpathSync, rmSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,6 +24,7 @@ try {
     mkdirSync(dirname(destino), { recursive: true });
     mkdirSync(destino, { recursive: true });
     if (realpathSync(origen) !== realpathSync(destino)) {
+      rmSync(join(destino, 'assets', 'base'), { recursive: true, force: true }); // copia generada de la versión anterior
       for (const recurso of ['SKILL.md', 'scripts', 'assets']) {
         cpSync(join(origen, recurso), join(destino, recurso), { recursive: true });
       }

@@ -196,7 +196,7 @@
     const p = mostrarPapel(k,r);
     Object.assign(r,punto(limites(p.parentElement,p),x,y,10,10));
     if (!guardar(k,r)) {p.remove();papeles.delete(k);return;}
-    colocar(p,r.x,r.y);ficha(k,r);p.classList.add('recien-pegado');aviso.hidden=true;
+    colocar(p,r.x,r.y);ficha(k,r);aviso.hidden=true;
     p.querySelector('textarea').focus({preventScroll:true});
   }
 
@@ -204,7 +204,7 @@
   function mapa(h) {
     const root = h.querySelector('.texto-folio');
     const walker = document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(n) {
-      return n.parentElement.closest('svg,button,input,select,textarea,[data-sim],[data-contador-estados],[data-checks-de],[data-continuar]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+      return n.parentElement.closest('svg,button,input,select,textarea,math,[data-contador-estados],[data-checks-de],[data-continuar]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
     }});
     const tramos=[]; let texto='', n;
     while ((n=walker.nextNode())) {tramos.push({n,i:texto.length});texto+=n.data;}
@@ -277,7 +277,7 @@
   function pagina() {
     const vs=visibles();
     for(const t of ['subrayado','posit'])barra.querySelector('[data-tool="'+t+'"]').disabled=!vs.some(h=>permite(h,t));
-    if(!vs.some(h=>permite(h,libro.dataset.modo)))modo('mano');else modo(libro.dataset.modo);
+    if(!vs.some(h=>permite(h,libro.dataset.modo)))modo('leer');else modo(libro.dataset.modo);
     for(const h of vs) {
       if(sucias.delete(h.id))pintar(h);
       for(const [k,r] of registros)if(r.hoja===h.id && r.tipo!=='subrayado' && !papeles.has(k))mostrarPapel(k,r);
@@ -355,7 +355,7 @@
         if(atras || adelante){e.preventDefault();recorrerHistorial(atras?'deshacer':'rehacer');return;}
       }
     }
-    if(e.key==='Escape' && e.target.closest('.adhesivo')){e.target.blur();modo('mano');}
+    if(e.key==='Escape' && e.target.closest('.adhesivo')){e.target.blur();modo('leer');}
     if(e.key==='Tab' && libro.dataset.modo==='subrayado')seleccionPrevia=seleccion()||seleccionPrevia;
   });
   function cargar() {
