@@ -5,11 +5,12 @@ import { basename, dirname, extname, isAbsolute, join, relative, resolve } from 
 import { FUENTES, NOMBRE, RAIZ, buscar, leerDiario, leerFicha } from './coleccion.mjs';
 import { TRAMAS, renderDiagrama } from './diagrama.mjs';
 import { aArbol } from './documento.mjs';
-import { ESTILOS, archivosDeEstilo, compilar, escribirLatex, escribirWord } from './escritores.mjs';
+import { COLORES_TEX, ESTILOS, archivosDeEstilo, compilar, escribirLatex, escribirWord } from './escritores.mjs';
 import { escribirDiario } from './escribir-diario.mjs';
 import { dibujar, leerDefinicion } from './figuras.mjs';
 import { aDefinicion, fichaDe, kebab, normalizarWord } from './importador.mjs';
 import { leerLatex, sinComentarios } from './leer-latex.mjs';
+import { ARCHIVO as PALETA, coloresDescarga, css, latex as coloresLatex } from './paleta.mjs';
 import { clave, conCarpetaTemporal, ejecutar, leerArbol, recorrer } from './pandoc.mjs';
 import { comprimir } from './zip.mjs';
 
@@ -43,7 +44,7 @@ async function conArbol(fuente, opciones, tarea) {
 }
 
 // ───── figuras ─────
-const CSS = () => readFileSync(join(RAIZ, 'assets', 'diagrama.css'), 'utf8');
+const CSS = () => css(coloresDescarga()) + readFileSync(join(RAIZ, 'assets', 'diagrama.css'), 'utf8');
 export function svgDe(b) {
   const vestir = (svg, w, h) => svg.replace(/^<svg\b[^>]*>/, (m) => `${m.replace(/\sstyle="[^"]*"/, '').replace(/>$/, '')} xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><defs>${TRAMAS}</defs><style>${CSS()}</style>`);
   if (b.t === 'diagrama') { const g = renderDiagrama(b.cfg, 'fig'); return { svg: vestir(g.svg, g.ancho, g.alto), ancho: g.ancho }; }
@@ -124,7 +125,7 @@ async function materializar({ arbol, figuras, carpetas = [] }, { origen, destino
     const r = await ejecutar('pdftoppm', ['-png', '-singlefile', '-r', '200', de, a]).catch((e) => { if (e.falta) return { codigo: 1 }; throw e; });
     if (r.codigo) avisos.push(`no se pudo convertir ${basename(de)} a imagen: hace falta pdftoppm (Poppler, incluido en TeX Live para Windows)`);
   }
-  await dibujar(trabajos);
+  await dibujar(trabajos, coloresDescarga().papel);
   return avisos;
 }
 
@@ -169,7 +170,7 @@ export function vigente(fuente, formato) {
   if (!existsSync(salida)) return false;
   const limite = statSync(salida).mtimeMs;
   const nuevo = (r) => { const s = statSync(r); return s.isDirectory() ? readdirSync(r).some((x) => !['exportado', 'anteriores', 'manual.html'].includes(x) && nuevo(join(r, x))) : s.mtimeMs > limite; };
-  return ![fuente.carpeta, ESTILOS, join(RAIZ, 'assets', 'diagrama.css'), ...['documento', 'escritores', 'diagrama', 'conversion'].map((x) => join(RAIZ, '_motor', `${x}.mjs`))].some(nuevo);
+  return ![fuente.carpeta, ESTILOS, PALETA, join(RAIZ, 'assets', 'diagrama.css'), ...['documento', 'escritores', 'diagrama', 'conversion', 'paleta'].map((x) => join(RAIZ, '_motor', `${x}.mjs`))].some(nuevo);
 }
 
 export async function exportar(fuente, formato) {
@@ -179,8 +180,12 @@ export async function exportar(fuente, formato) {
   const cerrar = (avisos) => ({ archivo: salida, avisos: [...new Set(avisos)] });
   const empaquetar = async (tex, nombreTex) => {
     const { archivos, fuera } = recursosTex(tex);
-    if (usaFolia(tex)) for (const f of await archivosDeEstilo()) if (!archivos.some((x) => x.nombre === f)) archivos.push({ ruta: join(ESTILOS, f), nombre: f });
-    writeFileSync(`${salida}.tmp`, comprimir(archivos.map((x) => ({ nombre: `${slug}/${x.ruta === resolve(tex) ? nombreTex : x.nombre}`, datos: readFileSync(x.ruta) }))));
+    if (usaFolia(tex)) {
+      const falta = (f) => !archivos.some((x) => x.nombre === f), propio = join(dirname(tex), COLORES_TEX);
+      for (const f of await archivosDeEstilo()) if (falta(f)) archivos.push({ ruta: join(ESTILOS, f), nombre: f });
+      if (falta(COLORES_TEX)) archivos.push({ nombre: COLORES_TEX, datos: existsSync(propio) ? readFileSync(propio) : Buffer.from(coloresLatex()) });
+    }
+    writeFileSync(`${salida}.tmp`, comprimir(archivos.map((x) => ({ nombre: `${slug}/${x.ruta === resolve(tex) ? nombreTex : x.nombre}`, datos: x.datos || readFileSync(x.ruta) }))));
     mover(`${salida}.tmp`, salida);
     return fuera.map((x) => `«${x}» está fuera de la carpeta del documento y no se incluye`);
   };
@@ -197,6 +202,7 @@ export async function exportar(fuente, formato) {
     const tex = join(dir, `${slug}.tex`);
     avisos.push(...await escribirLatex(doc.arbol, tex, dir));
     for (const f of await archivosDeEstilo()) copiar(join(ESTILOS, f), join(dir, f));
+    writeFileSync(join(dir, COLORES_TEX), coloresLatex());
     avisos.push(...(formato === 'pdf' ? await compilarEn(tex, salida) : await empaquetar(tex, `${slug}.tex`)));
     return cerrar(avisos);
   });
@@ -276,7 +282,7 @@ export async function convertir(slug, formato) {
   finally { rmSync(r.archivo, { force: true }); }
 }
 function publicar(carpeta, formato, { archivo, ficha }) {
-  const previo = archivar(carpeta, [...Object.values(FUENTES), 'ficha.json', ...(formato === 'latex' ? [] : ['folia.cls'])]);
+  const previo = archivar(carpeta, [...Object.values(FUENTES), 'ficha.json', ...(formato === 'latex' ? [] : ['folia.cls', COLORES_TEX])]);
   const final = join(carpeta, FUENTES[formato]);
   mover(archivo, final);
   if (ficha) writeFileSync(join(carpeta, 'ficha.json'), `${JSON.stringify(ficha, null, 2)}\n`);

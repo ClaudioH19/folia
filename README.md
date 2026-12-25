@@ -56,6 +56,24 @@ El catálogo también ofrece las descargas en PDF, Word y LaTeX. Al convertir, l
 
 Los diagramas viajan como figuras y vuelven editables al diario. Las hojas de dos columnas y los iconos de las tarjetas no se conservan en LaTeX ni en Word.
 
+## Cambiar los colores
+
+La misma paleta se usa en la lectura, los diagramas y las descargas en PDF, Word y LaTeX. Cámbiala desde la consola, sin abrir el servidor:
+
+```sh
+node _motor/paleta.mjs            # muestra las paletas y cuál está en uso
+node _motor/paleta.mjs bosque     # la activa y reconstruye la lectura
+node _motor/exportar.mjs todos    # actualiza las descargas ya creadas
+```
+
+Para ver los colores mientras los eliges, abre el catálogo con `node _motor/servir.mjs` y pulsa **Colores**.
+
+Para crear una paleta o ajustar un color, edita `paleta.json` en la raíz y ejecuta `node _motor/construir.mjs`:
+
+- `activa` es el nombre de la paleta en uso. Vienen `papel`, `bosque` y `formal`.
+- `hojaEnDescargas` en `false` deja la hoja blanca en PDF y Word, para imprimir.
+- En `paletas` puedes añadir la tuya con siete colores: `papel`, `fondo`, `titulo`, `texto`, `acento`, `precaucion` y `alerta`. Los demás tonos se calculan.
+
 ## Instalar la skill para Codex y Claude Code
 
 Pega el bloque completo en PowerShell. Requiere Git y Node.js 18 o posterior.
@@ -101,6 +119,7 @@ Si el agente tiene un espacio de escritura restringido, añade la colección com
 | `diarios/<slug>/` | Fuente del documento, imágenes, lectura generada y entregas |
 | `_motor/` | Generador, convertidor, servidor, plantillas y [descripción técnica](./_motor/LEEME.md) |
 | `assets/` | Lector y catálogo |
+| `paleta.json` | Colores de la lectura, los diagramas y las descargas |
 | `notas/` | Notas Markdown de trabajo para Obsidian |
 | `.agents/skills/diario-de-proyecto/` | Skill y recursos para iniciar otras colecciones |
 

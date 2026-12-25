@@ -32,12 +32,17 @@
 \RequirePackage{fancyhdr,titlesec}
 \RequirePackage{newunicodechar,needspace}
 
-\definecolor{foliaverde}{HTML}{1F4D3F}
-\definecolor{foliagris}{HTML}{5D6662}
-\definecolor{folialinea}{HTML}{C9D0CC}
-\definecolor{foliasuave}{HTML}{F3F6F4}
-\definecolor{foliacuidado}{HTML}{8A5A00}
-\definecolor{foliapeligro}{HTML}{8C2F22}
+% Colores. Un archivo folia-colores.tex junto al documento los reemplaza (el motor lo escribe desde paleta.json).
+\definecolor{foliapapel}{HTML}{FFFFFF}
+\definecolor{foliatexto}{HTML}{33291E}
+\definecolor{foliatitulo}{HTML}{33291E}
+\definecolor{foliaacento}{HTML}{743727}
+\definecolor{foliagris}{HTML}{6B5742}
+\definecolor{folialinea}{HTML}{CDBD9A}
+\definecolor{foliacuidado}{HTML}{7D5200}
+\definecolor{foliapeligro}{HTML}{AB1F1F}
+\InputIfFileExists{folia-colores.tex}{}{}
+\color{foliatexto}
 
 % Signos frecuentes en documentación técnica, en cualquiera de los tres motores.
 \newunicodechar{→}{\ensuremath{\rightarrow}}
@@ -53,9 +58,9 @@
 \newunicodechar{✓}{\ensuremath{\checkmark}}
 \newunicodechar{☐}{\ensuremath{\square}}
 \newcommand{\folia@marca}[1]{\raisebox{-0.05ex}{\tikz{#1}}}
-\newunicodechar{●}{\folia@marca{\fill[foliaverde](0,0)circle(0.6ex);}}
-\newunicodechar{○}{\folia@marca{\draw[foliaverde,line width=0.12ex,dash pattern=on 0.35ex off 0.25ex](0,0)circle(0.55ex);}}
-\newunicodechar{◐}{\folia@marca{\draw[foliaverde,line width=0.12ex](0,0)circle(0.55ex);\fill[foliaverde](0,0.55ex)arc(90:270:0.55ex)--cycle;}}
+\newunicodechar{●}{\folia@marca{\fill[foliaacento](0,0)circle(0.6ex);}}
+\newunicodechar{○}{\folia@marca{\draw[foliaacento,line width=0.12ex,dash pattern=on 0.35ex off 0.25ex](0,0)circle(0.55ex);}}
+\newunicodechar{◐}{\folia@marca{\draw[foliaacento,line width=0.12ex](0,0)circle(0.55ex);\fill[foliaacento](0,0.55ex)arc(90:270:0.55ex)--cycle;}}
 
 % Composición
 \setlength{\parindent}{0pt}
@@ -66,6 +71,9 @@
 \setcounter{secnumdepth}{2}
 \setcounter{tocdepth}{2}
 \captionsetup{font=small,labelfont=bf,labelsep=period}
+\titleformat*{\section}{\normalfont\Large\bfseries\color{foliatitulo}}
+\titleformat*{\subsection}{\normalfont\large\bfseries\color{foliatitulo}}
+\titleformat*{\subsubsection}{\normalfont\normalsize\bfseries\color{foliatitulo}}
 \titlespacing*{\section}{0pt}{2.2em plus 0.4em}{0.7em}
 \titlespacing*{\subsection}{0pt}{1.5em plus 0.3em}{0.4em}
 \titlespacing*{\subsubsection}{0pt}{1.1em plus 0.2em}{0.2em}
@@ -85,17 +93,17 @@
 % Código: \begin{Verbatim}[label=Terminal] … \end{Verbatim}
 \fvset{fontsize=\small,breaklines=true,breakanywhere=true,breaksymbolleft={},frame=lines,rulecolor=\color{foliagris},framesep=2.2mm,labelposition=topline,numbersep=6pt}
 
-% Recuadros
-\newtcolorbox{folia@caja}[2]{enhanced,breakable,lines before break=4,frame hidden,boxrule=0pt,arc=0pt,colback=#1!5!white,borderline west={2.2pt}{0pt}{#1},left=9pt,right=8pt,top=5pt,bottom=5pt,before skip=0.8em,after skip=0.9em,before upper={\setlength{\parskip}{0.4em}{\small\sffamily\bfseries\color{#1}#2}\par}}
-\newenvironment{aviso}{\begin{folia@caja}{foliaverde}{Aviso}}{\end{folia@caja}}
-\newenvironment{precaucion}{\begin{folia@caja}{foliacuidado}{Precaución}}{\end{folia@caja}}
-\newenvironment{alerta}{\begin{folia@caja}{foliapeligro}{Alerta}}{\end{folia@caja}}
+% Recuadros: color del borde, rótulo y color que tiñe el fondo
+\newtcolorbox{folia@caja}[3]{enhanced,breakable,lines before break=4,frame hidden,boxrule=0pt,arc=0pt,colback=#3!9!foliapapel,coltext=foliatexto,borderline west={2.2pt}{0pt}{#1},left=9pt,right=8pt,top=5pt,bottom=5pt,before skip=0.8em,after skip=0.9em,before upper={\setlength{\parskip}{0.4em}{\small\sffamily\bfseries\color{#1}#2}\par}}
+\newenvironment{aviso}{\begin{folia@caja}{foliaacento}{Aviso}{foliagris}}{\end{folia@caja}}
+\newenvironment{precaucion}{\begin{folia@caja}{foliacuidado}{Precaución}{foliacuidado}}{\end{folia@caja}}
+\newenvironment{alerta}{\begin{folia@caja}{foliapeligro}{Alerta}{foliapeligro}}{\end{folia@caja}}
 % Dónde se hace un paso, cuánto tarda y si es opcional: «Tu equipo · 5 min · Opcional».
 \newenvironment{contexto}{\par\small\sffamily\color{foliagris}}{\par\nobreak}
 \newenvironment{entradilla}{\par\color{foliagris}\itshape}{\par}
 \newenvironment{nota}{\par\begin{list}{}{\leftmargin=1.2em\rightmargin=1.2em\topsep=0.3em}\item\relax\small\itshape}{\end{list}}
 \newenvironment{leyenda}{\par\small\color{foliagris}\setlength{\parskip}{0.15em}}{\par\medskip}
-\newenvironment{comprobacion}{\begin{tcolorbox}[breakable,lines before break=4,colback=white,colframe=folialinea,boxrule=0.5pt,arc=1pt,left=9pt,right=8pt,top=5pt,bottom=5pt,before skip=0.8em,after skip=0.9em]\setlist[itemize]{label=$\square$,leftmargin=1.5em}}{\end{tcolorbox}}
+\newenvironment{comprobacion}{\begin{tcolorbox}[breakable,lines before break=4,colback=foliapapel,coltext=foliatexto,colframe=folialinea,boxrule=0.5pt,arc=1pt,left=9pt,right=8pt,top=5pt,bottom=5pt,before skip=0.8em,after skip=0.9em]\setlist[itemize]{label=$\square$,leftmargin=1.5em}}{\end{tcolorbox}}
 \newenvironment{cierre}{\par\Needspace{4\baselineskip}\medskip{\color{folialinea}\hrule}\nobreak\medskip\nobreak}{\par}
 
 % Órdenes que escribe Pandoc
@@ -122,13 +130,13 @@
 \renewcommand{\maketitle}{%
   \thispagestyle{empty}\vspace*{0.13\textheight}%
   \ifdefempty{\@author}{}{{\large\def\and{\unskip\ \textperiodcentered\ \ignorespaces}\@author\par}\vspace{0.7em}}%
-  {\color{foliaverde}\rule{\textwidth}{1.2pt}\par}\vspace{0.8em}%
-  {\raggedright\huge\bfseries\@title\par}%
+  {\color{foliaacento}\rule{\textwidth}{1.2pt}\par}\vspace{0.8em}%
+  {\raggedright\huge\bfseries\color{foliatitulo}\@title\par}%
   \ifdefempty{\folia@subtitulo}{}{\vspace{0.5em}{\Large\folia@subtitulo\par}}%
-  \vspace{0.7em}{\color{foliaverde}\rule{\textwidth}{0.4pt}\par}%
+  \vspace{0.7em}{\color{foliaacento}\rule{\textwidth}{0.4pt}\par}%
   \ifdefempty{\@date}{}{\vspace{0.4em}{\@date\par}}%
   \vspace{2em}}
 \renewenvironment{abstract}{\par{\sffamily\bfseries\color{foliagris}Resumen\par}\vspace{0.2em}}{\par}
 
-\RequirePackage[unicode,colorlinks,allcolors=foliaverde,bookmarksnumbered]{hyperref}
+\RequirePackage[unicode,colorlinks,allcolors=foliaacento,bookmarksnumbered]{hyperref}
 \RequirePackage{bookmark}

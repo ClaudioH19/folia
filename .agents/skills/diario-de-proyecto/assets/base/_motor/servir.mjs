@@ -1,5 +1,5 @@
 // Catálogo local: node _motor/servir.mjs [puerto]
-// Guarda marcas y anotaciones en .manuales/estado.json y crea a pedido las descargas en PDF, Word y LaTeX.
+// Guarda marcas y anotaciones en .manuales/estado.json, los colores en paleta.json y crea a pedido las descargas.
 import { createServer } from 'node:http';
 import { createReadStream } from 'node:fs';
 import { mkdir, readFile, realpath, rename, stat, writeFile } from 'node:fs/promises';
@@ -7,6 +7,7 @@ import { resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buscar } from './coleccion.mjs';
 import { ENTREGAS, exportar, vigente } from './conversion.mjs';
+import { escribirCss, guardarPaleta, paraPanel } from './paleta.mjs';
 
 const raiz = await realpath(fileURLToPath(new URL('../', import.meta.url)));
 const puerto = Number(process.argv[2] || 4317);
@@ -25,7 +26,8 @@ function responder(res, status, texto, tipo = 'text/plain') {
   res.writeHead(status, {'Content-Type':tipo+'; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Cross-Origin-Resource-Policy':'same-origin'});
   res.end(texto);
 }
-async function guardar(req, res) {
+// Lee el JSON de una petición de esta misma página. Si no es válida, responde y devuelve undefined.
+async function leerCambio(req, res) {
   if (req.headers.origin !== 'http://' + req.headers.host || !req.headers['content-type']?.startsWith('application/json')) {
     responder(res,403,'Origen no autorizado.');return;
   }
@@ -35,9 +37,19 @@ async function guardar(req, res) {
     cuerpo += parte;
     if (Buffer.byteLength(cuerpo)>64000) { responder(res,413,'Entrada demasiado grande.');return; }
   }
-  let cambio;
-  try { cambio = JSON.parse(cuerpo); } catch { responder(res,400,'JSON inválido.');return; }
-  const {clave, valor} = cambio || {};
+  try { return JSON.parse(cuerpo) || {}; } catch { responder(res,400,'JSON inválido.'); }
+}
+async function colores(req, res) {
+  const cambio = await leerCambio(req, res);
+  if (!cambio) return;
+  let avisos;
+  try { avisos = guardarPaleta(cambio); } catch (error) { responder(res,400,error.message);return; }
+  responder(res,200,JSON.stringify({avisos}),'application/json');
+}
+async function guardar(req, res) {
+  const cambio = await leerCambio(req, res);
+  if (!cambio) return;
+  const {clave, valor} = cambio;
   if (typeof clave!=='string' || !clave.startsWith('diario:') || clave.length>1024 ||
       (valor!==null && typeof valor!=='string')) { responder(res,400,'Cambio inválido.');return; }
   const operacion = cola.then(async () => {
@@ -78,6 +90,7 @@ async function servir(req,res) {
   if (!['localhost:'+puerto,'127.0.0.1:'+puerto].includes(req.headers.host)) { responder(res,403,'Solo localhost.');return; }
   const ruta = decodeURIComponent(new URL(req.url,'http://localhost').pathname);
   if (req.method==='POST' && ruta==='/manuales/estado') { await guardar(req,res);return; }
+  if (req.method==='POST' && ruta==='/manuales/paleta') { await colores(req,res);return; }
   if (req.method!=='GET' && req.method!=='HEAD') { responder(res,405,'Método no permitido.');return; }
   if (ruta==='/' || ruta==='/manuales') {res.writeHead(302,{Location:'/manuales/'});res.end();return;}
   if (ruta===rutaEstado) {
@@ -85,6 +98,9 @@ async function servir(req,res) {
     const datos=JSON.stringify(estado).replaceAll('<','\\u003c');
     responder(res,200,'window.estadoManualLocal='+datos+';\n'+codigoEstado,'text/javascript');return;
   }
+  if (ruta==='/manuales/paleta') { responder(res,200,JSON.stringify(paraPanel()),'application/json');return; }
+  // Un cambio hecho a mano en paleta.json se ve al recargar la página.
+  if (ruta==='/manuales/assets/paleta.css') { try { escribirCss(); } catch (error) { console.error(error.message); } }
   const relativo=ruta==='/manuales/'?'index.html':ruta.slice('/manuales/'.length);
   if (!ruta.startsWith('/manuales/') || relativo.split('/').some(p=>!p || p.startsWith('.') || p.includes('\\') || p.includes(':'))) {
     responder(res,404,'Archivo no encontrado.');return;

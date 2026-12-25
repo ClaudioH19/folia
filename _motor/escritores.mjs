@@ -5,6 +5,7 @@ import { existsSync } from 'node:fs';
 import { delimiter, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bloque, celdas, clave, conCarpetaTemporal, crudo, ejecutar, palabras, pandoc, recorrer, texto, transformar } from './pandoc.mjs';
+import { coloresDescarga, latex as coloresLatex, leerPaletas } from './paleta.mjs';
 import { abrir, comprimir } from './zip.mjs';
 
 export const ESTILOS = join(dirname(fileURLToPath(import.meta.url)), 'estilos');
@@ -167,17 +168,31 @@ export async function escribirWord(arbol, destino, cwd) {
   const avisos = [];
   const blocks = prepararWord(rescatarCrudos(arbol.blocks, 'openxml', avisos));
   const r = await pandoc(['-f', 'json', '-t', 'docx+native_numbering', '--reference-doc', join(ESTILOS, 'referencia.docx'), '--default-image-extension=png', '-o', destino], { entrada: JSON.stringify({ ...arbol, blocks }), cwd });
-  await tablasEnteras(destino);
+  await terminarWord(destino);
   return [...avisos, ...r.avisos];
 }
-// En Word, una fila no se parte entre dos páginas y el encabezado no queda solo al pie.
-async function tablasEnteras(docx) {
-  const partes = abrir(await readFile(docx)), cuerpo = partes.find((x) => x.nombre === 'word/document.xml');
-  const xml = cuerpo.datos.toString('utf8').replace(/<w:tr>(<w:trPr>)?/g, (_, propias) => `<w:tr><w:trPr><w:cantSplit/>${propias ? '' : '</w:trPr>'}`)
-    .replace(/<w:tr><w:trPr><w:cantSplit\/><w:tblHeader[\s\S]*?<\/w:tr>/g, (fila) => fila.replace(/(<w:pStyle [^>]*>)/g, '$1<w:keepNext/>'));
-  if (xml === cuerpo.datos.toString('utf8')) return;
-  cuerpo.datos = Buffer.from(xml, 'utf8');
+// Color escrito en referencia.docx → color de la paleta.
+const COLOR_WORD = {
+  '1D2321': 'texto', '0F4761': 'titulo', 272727: 'texto2', 595959: 'gris', '5D6662': 'gris', '1F4D3F': 'acento', '8A5A00': 'precaucion', '8C2F22': 'alerta',
+  C9D0CC: 'linea', D3D9D6: 'linea', F3F6F4: 'suave', FBF6EA: 'suave-precaucion', FBF1EF: 'suave-alerta',
+};
+async function terminarWord(docx) {
+  const partes = abrir(await readFile(docx)), c = coloresDescarga(), hex = (k) => c[k].slice(1).toUpperCase();
+  const editar = (nombre, cambio) => { const p = partes.find((x) => x.nombre === nombre); if (p) p.datos = Buffer.from(cambio(p.datos.toString('utf8')), 'utf8'); };
+  const conHoja = leerPaletas().hojaEnDescargas !== false;
+  editar('word/document.xml', (t) => tablasEnteras(conHoja ? t.replace(/(<w:document\b[^>]*>)/, `$1<w:background w:color="${hex('papel')}"/>`) : t));
+  if (conHoja) editar('word/settings.xml', (t) => t.replace(/<w:displayBackgroundShape\b[^>]*\/>/, '').replace(/(<w:zoom\b[^>]*\/>)/, '$1<w:displayBackgroundShape/>'));
+  // El color de tema mandaría sobre el de la paleta, así que se retira.
+  editar('word/styles.xml', (t) => t.replace(/<w:style\b[\s\S]*?<\/w:style>/g, (estilo) => {
+    const esTitulo = /w:styleId="(Heading\d|Title|TOCHeading)"/.test(estilo);
+    return estilo.replace(/(w:color w:val|w:color|w:fill)="([0-9A-F]{6})"(?: w:theme(?:Color|Tint|Shade)="[^"]*")*/g, (todo, atributo, valor) => (COLOR_WORD[valor] ? `${atributo}="${hex(esTitulo && valor === '1D2321' ? 'titulo' : COLOR_WORD[valor])}"` : todo));
+  }));
   await writeFile(docx, comprimir(partes));
+}
+// En Word, una fila no se parte entre dos páginas y el encabezado no queda solo al pie.
+function tablasEnteras(xml) {
+  return xml.replace(/<w:tr>(<w:trPr>)?/g, (_, propias) => `<w:tr><w:trPr><w:cantSplit/>${propias ? '' : '</w:trPr>'}`)
+    .replace(/<w:tr><w:trPr><w:cantSplit\/><w:tblHeader[\s\S]*?<\/w:tr>/g, (fila) => fila.replace(/(<w:pStyle [^>]*>)/g, '$1<w:keepNext/>'));
 }
 
 // Compila un .tex a PDF. Respeta «% !TEX program = …». Sin esa línea usa LuaLaTeX con la clase folia o fontspec y pdfLaTeX en el resto.
@@ -187,7 +202,9 @@ export async function compilar(archivo, destino) {
   const motor = pedido || (/\\documentclass(\[[^\]]*\])?\{folia\}|\{fontspec\}|\{unicode-math\}/.test(fuente) ? 'lualatex' : 'pdflatex');
   const cwd = dirname(archivo);
   return conCarpetaTemporal(async (dir) => {
-    const env = { TEXINPUTS: ['.', ESTILOS, ''].join(delimiter) };
+    // Un folia-colores.tex junto al documento tiene prioridad sobre la paleta de la colección.
+    await writeFile(join(dir, COLORES_TEX), coloresLatex());
+    const env = { TEXINPUTS: ['.', dir, ESTILOS, ''].join(delimiter) };
     const comunes = ['-interaction=nonstopmode', '-halt-on-error', '-file-line-error', '-no-shell-escape'];
     const nombre = archivo.slice(cwd.length + 1);
     const correr = (cmd, args) => ejecutar(cmd, args, { cwd, env, ms: 300_000 }).catch((e) => { if (e.falta) return null; throw e; });
@@ -212,3 +229,4 @@ export async function compilar(archivo, destino) {
 }
 
 export const archivosDeEstilo = async () => (await readdir(ESTILOS)).filter((f) => f.endsWith('.cls'));
+export const COLORES_TEX = 'folia-colores.tex';

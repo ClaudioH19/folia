@@ -20,9 +20,9 @@ export const emblemaSvg = (nombre, clase = 'emb', raw) => {
   return `<svg class="${clase}" viewBox="0 0 64 64" aria-hidden="true" focusable="false">${inner}</svg>`;
 };
 
-// favicon: se incrusta como data URI
-export const faviconDe = (nombre, raw) => {
+// favicon: se incrusta como data URI, con el acento de la paleta
+export const faviconDe = (nombre, raw, { acento, papel }) => {
   const inner = raw || EMBLEMAS[nombre];
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='-6 -6 76 76'><rect x='-6' y='-6' width='76' height='76' rx='14' fill='#1f4d3f'/><g fill='none' stroke='#ffffff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'>${inner.replace(/"/g, "'")}</g></svg>`;
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='-6 -6 76 76'><rect x='-6' y='-6' width='76' height='76' rx='14' fill='${acento}'/><g fill='none' stroke='${papel}' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'>${inner.replace(/"/g, "'")}</g></svg>`;
   return 'data:image/svg+xml,' + encodeURIComponent(svg);
 };

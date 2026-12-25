@@ -6,6 +6,7 @@ import { d } from './bloques.mjs';
 import { ACTORES, ico } from './iconos.mjs';
 import { emblemaSvg, faviconDe, EMBLEMAS } from './emblemas.mjs';
 import { renderDiagrama, esc, TRAMAS } from './diagrama.mjs';
+import { colores } from './paleta.mjs';
 
 const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>${TRAMAS}</defs></svg>`;
 
@@ -250,7 +251,7 @@ export function construirDiario(def, raiz = '..', formulas = new Map()) {
 <title>${esc(def.titulo)} · ${esc(def.marca)}</title>
 <meta name="description" content="${esc(def.descripcion || def.titulo)}">
 <meta name="color-scheme" content="light">
-<link rel="icon" href="${faviconDe(def.emblema, def.emblemaRaw)}">
+<link rel="icon" href="${faviconDe(def.emblema, def.emblemaRaw, colores())}">
 <link rel="stylesheet" href="${raiz}/assets/manual.css">
 <link rel="stylesheet" href="${raiz}/assets/diagrama.css">
 <script src="${raiz}/assets/estado-local.js"></script>

@@ -17,6 +17,7 @@ export default {
     { cap: 'exportar-documento', t: 'Me piden el documento en PDF, Word o LaTeX', d: 'Crea una copia para entregar. La fuente no cambia.' },
     { cap: 'convertir-documento', t: 'Quiero seguir escribiendo en otro formato', d: 'Cambia la fuente de diario a LaTeX o Word, o de vuelta a diario.' },
     { cap: 'actualizar-documento', t: 'Un paso ya no coincide con el proyecto', d: 'Corrige la fuente y vuelve a generar la lectura.' },
+    { cap: 'cambiar-colores', t: 'Quiero otros colores en la lectura o en las descargas', d: 'Elige una paleta o ajusta un color desde el catálogo.' },
   ],
   capitulos: [
     d.pasos({
@@ -111,7 +112,7 @@ export default {
           titulo: 'Crea las entregas', donde: 'equipo',
           resumen: 'Los archivos quedan en <code>diarios/&lt;slug&gt;/exportado/</code>. Un PDF tarda cerca de medio minuto.',
           cmds: [{ t: 'Un formato', c: 'node _motor/exportar.mjs huerto pdf' }, { t: 'Los tres formatos', c: 'node _motor/exportar.mjs huerto todo' }],
-          puntos: ['LaTeX se entrega en un ZIP con las figuras y la clase <code>folia.cls</code>. Puedes subirlo a Overleaf y compilarlo con LuaLaTeX.'],
+          puntos: ['LaTeX se entrega en un ZIP con las figuras, la clase <code>folia.cls</code> y sus colores. Puedes subirlo a Overleaf y compilarlo con LuaLaTeX.'],
         },
         {
           titulo: 'Revisa el archivo antes de enviarlo', donde: 'equipo',
@@ -159,6 +160,29 @@ export default {
         },
       ],
       final: 'Edición al día', finalTexto: 'La próxima descarga en PDF, Word o LaTeX ya incluirá el cambio.',
+    }),
+    d.pasos({
+      id: 'cambiar-colores', posit: 'Colores', etiqueta: 'Aspecto', titulo: 'Cambia los colores de tus documentos',
+      bajada: 'Una sola paleta da color a la lectura, a los diagramas y a las copias en PDF, Word y LaTeX.',
+      antes: [d.p('Ten abierto el catálogo con el servidor local. Si aún no lo está, <a href="#abrir-documento-2">inícialo</a>.')],
+      pasos: [
+        {
+          titulo: 'Elige una paleta', donde: 'equipo',
+          resumen: 'Pulsa <strong>Colores</strong> en el catálogo y elige una. La página te muestra el resultado antes de guardarlo.',
+          puntos: ['Para cambiar un solo color, pulsa su muestra en <strong>Ajustar un color</strong>. El conjunto se guarda aparte, como <strong>Mis colores</strong>.', 'Los tonos de las líneas, las notas y los recuadros se calculan a partir de los que elijas.'],
+        },
+        {
+          titulo: 'Decide el color de la hoja en las descargas', donde: 'equipo',
+          resumen: 'Deja marcada la casilla si quieres que el PDF y el Word tengan el mismo papel que la lectura. Desmárcala si vas a imprimir: la hoja sale blanca y los textos conservan su color.',
+        },
+        {
+          titulo: 'Guarda y descarga de nuevo', donde: 'equipo',
+          resumen: 'Pulsa <strong>Guardar colores</strong> y descarga el documento. El catálogo vuelve a crear la copia con la paleta nueva.',
+          puntos: ['Si un texto queda poco legible sobre la hoja, el catálogo te avisa y dice cuál.', 'Un documento escrito en Word se entrega tal como está, con sus propios colores.'],
+        },
+      ],
+      final: 'Colores aplicados', finalTexto: 'Los documentos abiertos toman los colores al recargar la página.',
+      resumenFinal: ['Sin servidor, ejecuta <code>node _motor/paleta.mjs</code> para ver las paletas y repite la orden con el nombre de una, como <code>node _motor/paleta.mjs bosque</code>. Después actualiza las descargas con <code>node _motor/exportar.mjs todos</code>.', 'En el ZIP de LaTeX, los colores están en <code>folia-colores.tex</code>.'],
     }),
     d.capitulo({
       id: 'equivalencias', posit: 'Equivalencias', etiqueta: 'Consulta', titulo: 'Qué se conserva en cada formato',

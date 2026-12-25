@@ -6,6 +6,7 @@ import { DIARIOS, NOMBRE, RAIZ, documentosEn } from './coleccion.mjs';
 import { ENTREGAS, leerDocumento } from './conversion.mjs';
 import { esc } from './diagrama.mjs';
 import { emblemaSvg, faviconDe } from './emblemas.mjs';
+import { colores } from './paleta.mjs';
 
 const plano = (t) => String(t).replace(/<[^>]*>/g, '');
 const fecha = (ms) => new Intl.DateTimeFormat('es', { day: 'numeric', month: 'long', year: 'numeric' }).format(ms);
@@ -43,18 +44,20 @@ function catalogo(fichas) {
 <title>Documentación</title>
 <meta name="description" content="Diarios y documentos de los proyectos, para leer y descargar.">
 <meta name="color-scheme" content="light">
-<link rel="icon" href="${faviconDe('libro')}">
+<link rel="icon" href="${faviconDe('libro', undefined, colores())}">
 <link rel="stylesheet" href="assets/manual.css">
 </head>
 <body>
 <main class="catalogo">
-<header><h1>Documentación</h1><p>${orden.length === 1 ? '1 documento' : `${orden.length} documentos`}</p></header>
+<header class="cab-catalogo"><div><h1>Documentación</h1><p>${orden.length === 1 ? '1 documento' : `${orden.length} documentos`}</p></div><button type="button" class="btn" data-colores aria-expanded="false" aria-controls="colores" hidden>Colores</button></header>
+<form class="colores" id="colores" aria-label="Colores de la colección" hidden></form>
 <p class="estado-catalogo" role="status"></p>
 <ul class="fichas">
 ${filas || '<li><span></span><p>Todavía no hay documentos. Crea el primero con <code>nuevo.mjs</code> o incorpora un archivo con <code>importar.mjs</code>.</p></li>'}
 </ul>
 </main>
 <script src="assets/catalogo.js"></script>
+<script src="assets/colores.js"></script>
 </body>
 </html>
 `;

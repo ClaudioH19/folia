@@ -91,18 +91,22 @@ function medidas(svg) {
 }
 
 // trabajos: [{ base: ruta sin extensión, svg | archivo, vectorial, definicion }]. Deja base.png y, si es vectorial, base.pdf.
-// Una figura que ya existe con la misma definición se reutiliza.
-export async function dibujar(trabajos) {
+// Una figura que ya existe con la misma definición y el mismo aspecto se reutiliza. «fondo» es el color de la hoja.
+export async function dibujar(trabajos, fondo) {
+  trabajos.forEach((t) => { t.definicion = { ...t.definicion, aspecto: crc32(Buffer.from(`${fondo}${t.svg || ''}`)) }; });
   const pendientes = trabajos.filter((t) => {
     const previa = definicionDe(`${t.base}.png`);
     return !(previa && JSON.stringify(previa) === JSON.stringify(t.definicion) && (!t.vectorial || existsSync(`${t.base}.pdf`)));
   });
   if (!pendientes.length) return;
+  const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(fondo.slice(i, i + 2), 16));
   await conNavegador(async ({ orden, frameId }) => {
+    // El PNG lleva el color de la hoja. El PDF queda transparente y toma el del documento.
+    await orden('Emulation.setDefaultBackgroundColorOverride', { color: { r, g, b, a: 1 } });
     for (const t of pendientes) {
       const extension = t.archivo?.split('.').pop().toLowerCase();
       const cuerpo = t.svg || `<img${extension === 'svg' ? medidas(readFileSync(t.archivo, 'utf8')) : ''} src="data:${TIPOS[extension] || 'image/png'};base64,${readFileSync(t.archivo).toString('base64')}">`;
-      await orden('Page.setDocumentContent', { frameId, html: `<!doctype html><style>*{margin:0}html,body{width:max-content;background:#fff;color-scheme:light}svg,img{display:block}@page{margin:0}</style>${cuerpo}` });
+      await orden('Page.setDocumentContent', { frameId, html: `<!doctype html><style>*{margin:0}html,body{width:max-content;color-scheme:light}svg,img{display:block}@page{margin:0}</style>${cuerpo}` });
       const { result } = await orden('Runtime.evaluate', { awaitPromise: true, returnByValue: true, expression: `(async()=>{const e=document.querySelector('svg,img');if(e.decode)await e.decode();const r=e.getBoundingClientRect();return [Math.ceil(r.width),Math.ceil(r.height)]})()` });
       const [w, h] = result.value || [];
       if (!w || !h) throw new Error(`No se pudo dibujar ${t.archivo || t.base}.`);

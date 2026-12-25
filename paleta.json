@@ -1,0 +1,42 @@
+{
+  "activa": "papel",
+  "hojaEnDescargas": true,
+  "paletas": {
+    "papel": {
+      "nombre": "Papel cálido",
+      "fondo": "#e9e4d7",
+      "papel": "#f5ecd6",
+      "titulo": "#33291e",
+      "texto": "#33291e",
+      "acento": "#743727",
+      "precaucion": "#7d5200",
+      "alerta": "#ab1f1f",
+      "texto2": "#504737",
+      "gris": "#6b5742",
+      "borde": "#9d8e73",
+      "linea": "#cdbd9a",
+      "suave": "#eae0c8",
+      "suave2": "#e2d6b9"
+    },
+    "bosque": {
+      "nombre": "Blanco y verde",
+      "fondo": "#e8ebe9",
+      "papel": "#ffffff",
+      "titulo": "#1d2321",
+      "texto": "#1d2321",
+      "acento": "#1f4d3f",
+      "precaucion": "#8a5a00",
+      "alerta": "#8c2f22"
+    },
+    "formal": {
+      "nombre": "Blanco y azul",
+      "fondo": "#e7e9ee",
+      "papel": "#ffffff",
+      "titulo": "#1b2a4a",
+      "texto": "#22252b",
+      "acento": "#1f4e8c",
+      "precaucion": "#8a5a00",
+      "alerta": "#a3271d"
+    }
+  }
+}

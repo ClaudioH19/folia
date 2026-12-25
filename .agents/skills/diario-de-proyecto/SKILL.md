@@ -10,9 +10,52 @@ Elige la tarea antes de escribir:
 - **Documentar un proyecto.** Sigue «Crear una edición». Usa un diario salvo que la persona pida LaTeX, Word o un documento formal.
 - **Pasar un documento a otro formato o entregarlo.** Sigue «Convertir y exportar». No reescribas el contenido.
 
-## Contenido
+## Cómo se escribe
 
-Parte del manual, el repositorio o las notas que la persona quiera documentar. Empieza por la situación observable del lector y lo que quiere lograr. Enlaza cada entrada de la guía a una receta secuencial con los requisitos y una acción principal por paso. Incluye una señal observable en el propio paso si ayuda a avanzar, elegir una rama o detectar un fallo. Omite «Listo cuando…» por defecto y úsalo solo si la persona lo pide o marcar varios puntos aporta valor. Conserva la información que sirva para decidir, actuar, evitar un error o verificar. Lleva las explicaciones de consulta a capítulos breves enlazados desde el paso pertinente. Distingue lo documentado, lo probado localmente y lo verificado en el entorno real.
+El documento se lee de la primera hoja a la última, como una receta. Cada sección deja al lector justo donde empieza la siguiente. Quien no conoce el proyecto debe poder seguirlo sin preguntar y sin buscar en otra parte.
+
+### 1. Traza la ruta
+
+Lee el manual, el repositorio o las notas de la fuente. Antes de redactar, ordena las secciones según se usan y resume cada una en una línea: qué tiene el lector al entrar, qué hace y qué tiene al salir. Si la salida de una no coincide con la entrada de la siguiente, falta un paso o sobra una sección.
+
+Cuando el lector puede llegar en situaciones distintas, como instalar, actualizar o recuperar, cada una es un capítulo con su receta completa. La guía de consulta lo lleva a la suya y desde ahí avanza en línea recta. Lo que solo explica va en una frase junto al paso que lo necesita. Si pide más espacio, va en un capítulo de consulta al final, enlazado desde ese paso.
+
+### 2. Escribe una sección completa y pasa a la siguiente
+
+Sigue la ruta en orden. Termina el texto, los comandos y la figura de una sección antes de empezar otra. Cada sección lleva:
+
+1. **Apertura.** Una o dos frases con lo que se va a lograr y por qué hace falta ahora.
+2. **Lo necesario.** Solo los accesos, archivos o datos que se usan en esta sección.
+3. **Pasos.** Una acción principal por paso, con un título que empieza por el verbo. Después de la acción va el comando o la figura, y luego lo que se ve si salió bien. Si hay un fallo conocido, di qué hacer en ese mismo paso.
+4. **Salida.** Lo que el lector ya tiene y un enlace a la sección que sigue.
+
+Un paso débil y el mismo paso resuelto:
+
+> **Configuración del entorno.** Se deben configurar las variables necesarias para el correcto funcionamiento del sistema.
+
+> **Crea el archivo de claves.** Copia `env.example` como `.env` y escribe tu dominio en `SITE_HOST`. El servidor lee este archivo al arrancar: si falta, se detiene y muestra `SITE_HOST no definido`.
+
+### 3. Haz que se lea sin esfuerzo
+
+- Una idea por frase y hasta unas 20 palabras. Párrafos de una a tres frases.
+- Lo que el lector necesita va al comienzo de la frase y de la hoja.
+- Cada cosa conserva el mismo nombre en todo el documento. Un término nuevo se explica en la frase donde aparece.
+- Usa los nombres reales del botón, el archivo y el mensaje.
+- Usa una lista para elementos del mismo tipo, una tabla para elegir entre opciones y un párrafo para explicar un motivo.
+
+### 4. Mantén la atención
+
+- Abre con el resultado o con el problema que el lector reconoce. Los antecedentes van después, si hacen falta.
+- Tras dos hojas seguidas de solo texto, revisa si un diagrama, un comando, una captura o un ejemplo lo explicaría mejor.
+- Muestra el avance: agrupa los pasos con `fase` e indica `tiempo` si la fuente permite saberlo.
+- Da el motivo de una acción cuando evita un error o ayuda a decidir.
+- Quita lo que no cambia lo que el lector hace o entiende: repeticiones, historia del proyecto y frases que solo anuncian lo que viene.
+
+### 5. Relee como lector
+
+Recorre el documento de principio a fin con lo que sabe alguien que llega por primera vez. Corrige cada paso que dependa de algo que aún no se ha dicho, cada título que no diga qué se obtiene y cada hoja que te saltarías.
+
+Distingue siempre lo documentado, lo probado localmente y lo verificado en el entorno real. Omite «Listo cuando…» por defecto y úsalo solo si la persona lo pide o si marcar varios puntos aporta valor.
 
 ## Composición
 
@@ -23,6 +66,8 @@ En modo Leer, la rueda y el trackpad desplazan la hoja. Las páginas cambian con
 Configura las herramientas por hoja o procedimiento con `d.destacado()` y `d.posit()`. Las definiciones anteriores pueden seguir usando `d.subrayado()` y `d.notaPersonal()`. Usa `d.nota(texto)` para las notas del autor. Los diagramas se ajustan al folio al abrirlo. **Ampliar diagrama** permite recorrer los detalles dentro de la página y **Ajustar a la página** recupera la vista completa.
 
 El catálogo `index.html` lista todos los documentos de la colección con sus descargas en PDF, Word y LaTeX. El aspecto es sobrio y no lleva animaciones ni sonido. No añadas adornos.
+
+Los colores de la lectura, los diagramas y las descargas salen de `paleta.json`, en la raíz de la colección. No escribas colores dentro de un documento. Si la persona pide otros, ejecuta `node _motor/paleta.mjs` para ver las paletas y `node _motor/paleta.mjs <paleta>` para activar una y reconstruir la lectura. Si ninguna sirve, añade una a `paleta.json` con los mismos campos y actívala igual. Las descargas ya creadas se actualizan con `node _motor/exportar.mjs todos`. Con el servidor abierto, también puede cambiarlos en **Colores**, en el catálogo.
 
 ## Crear una edición
 
@@ -38,7 +83,7 @@ Desde cualquier carpeta, ejecuta `node "<ruta-a-la-skill>/scripts/nuevo.mjs" "<r
 
 1. Ejecuta `node scripts/nuevo.mjs "<carpeta-de-la-coleccion>" <slug>`. Crea el motor local y un ejemplo editable en `diarios/<slug>/diario.mjs`. En una colección existente, usa el motor que ya tiene. Si el diario ya existe, edita su definición directamente.
 2. Consulta el [contrato de las primitivas](assets/base/_motor/REGLAS-DEL-DIARIO.md) y el [diario de ejemplo](assets/base/_motor/plantilla/diario.mjs). Para LaTeX y Word usa el [documento de ejemplo](assets/base/_motor/plantilla/documento.tex). Usa las primitivas necesarias para el contenido del proyecto.
-3. Sustituye el ejemplo por el manual real. En la guía usa `situaciones` para los casos más frecuentes, con un verbo y un resultado reconocible. Titula cada hoja con la pregunta que responde o la acción que permite realizar. Coloca comandos, ejemplos, figuras y precauciones junto al paso que los necesita. En una receta compleja puedes usar `resumenFinal` para recuperar decisiones, precauciones o la ruta siguiente en dos a cuatro viñetas.
+3. Sustituye el ejemplo por el manual real, sección por sección, como indica «Cómo se escribe». En la guía usa `situaciones` para los casos más frecuentes, con un verbo y un resultado reconocible. Cierra cada receta en `finalTexto` con lo que ya se tiene y el enlace a la sección siguiente. En una receta compleja puedes usar `resumenFinal` para recuperar decisiones o precauciones en dos a cuatro viñetas.
 4. Usa `d.pasos` para procedimientos y `d.capitulo` para explicación o consulta. Enlaza las ramas por su identificador estable. Usa `d.sim` para una tabla de etapas con lo que ocurre si cada una falla. En actualizaciones, conserva los enlaces y las marcas ya utilizadas cuando el contenido siga siendo el mismo.
 5. Desde la colección ejecuta `node _motor/construir.mjs <slug>`. Al preparar una colección para uso local, levanta o reutiliza el servidor de abajo y entrega su URL. Abre el documento desde el catálogo y prueba una ruta desde la guía de consulta, un paso desde el índice del procedimiento y la vuelta al índice. Revisa móvil si cambiaste el lector. Comprueba las descargas y resuelve los avisos del contenido real.
 

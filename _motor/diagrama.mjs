@@ -3,13 +3,13 @@
 export const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 // Tramas compartidas por el lector y las figuras exportadas.
-export const TRAMAS = `<pattern id="p-diag" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fff"/><line x1="0" y1="0" x2="0" y2="7" stroke="#cfdad5" stroke-width="1.6"/></pattern>
-<pattern id="p-punto" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#fff"/><circle cx="3.5" cy="3.5" r="1" fill="#a9b3ae"/></pattern>`;
+export const TRAMAS = `<pattern id="p-diag" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="tr-base" width="7" height="7"/><line class="tr-raya" x1="0" y1="0" x2="0" y2="7"/></pattern>
+<pattern id="p-punto" width="7" height="7" patternUnits="userSpaceOnUse"><rect class="tr-base" width="7" height="7"/><circle class="tr-punto" cx="3.5" cy="3.5" r="1"/></pattern>`;
 
 const CLASE = { caja: 'caja', app: 'azul', dato: 'verde', secreto: 'ambar', oscuro: 'rojo' };
 export const TIPOS_NODO = Object.keys(CLASE);
 export const TIPOS_ENLACE = ['trafico', 'flujo', 'punteado'];
-const LEYENDA_TIPOS = { app: 'Hachurado: aplicación', dato: 'Verde claro: datos y respaldos', secreto: 'Punteado: secretos o claves', caja: 'Blanco: infraestructura', oscuro: 'Negro: destino crítico' };
+const LEYENDA_TIPOS = { app: 'Hachurado: aplicación', dato: 'Sombreado: datos y respaldos', secreto: 'Punteado: secretos o claves', caja: 'Liso: infraestructura', oscuro: 'Oscuro: destino crítico' };
 const LEYENDA_ENLACES = { trafico: 'Línea fina: tráfico o consulta', flujo: 'Línea gruesa: despliegue, copia o flujo de datos', punteado: 'Punteada: relación indirecta' };
 
 export function renderDiagrama(cfg, idBase) {

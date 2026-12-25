@@ -5,7 +5,7 @@ Un documento tiene portada, índice por capítulo y hojas en orden. Las reglas d
 
 ## 1. Principios (no negociables)
 
-1. **Lineal y secuencial.** La portadilla identifica el diario y la guía de consulta reúne las entradas por tarea. El índice enumera capítulos con su título completo. El resumen de un procedimiento enlaza a cada paso y desde ahí se puede seguir hoja por hoja.
+1. **Lineal y secuencial, como una receta.** Se escribe y se lee sección por sección, en el orden en que se usa. Cada sección abre con lo que se va a lograr, sigue con lo necesario y los pasos, y cierra con lo que ya se tiene y el enlace a la siguiente. El método completo está en [la skill](../.agents/skills/diario-de-proyecto/SKILL.md), en «Cómo se escribe». La portadilla identifica el diario y la guía de consulta reúne las entradas por tarea. El índice enumera capítulos con su título completo. El resumen de un procedimiento enlaza a cada paso y desde ahí se puede seguir hoja por hoja.
    **Prohibido** dentro de una hoja: pestañas, submenús, acordeones, filtros, «ver más», carruseles o cualquier
    control que esconda contenido. Si hay varios caminos (p. ej. tres tipos de incidente), cada camino es **su propio capítulo**
    y la hoja anterior los enlaza.
@@ -16,18 +16,19 @@ Un documento tiene portada, índice por capítulo y hojas en orden. Las reglas d
    `ok` (verificado en el entorno real), `pend` (construido/probado en local, sin verificar) y `no` (no existe). No inventes datos, cifras ni versiones.
 5. **Cero secretos.** Ninguna clave, contraseña, token, IP real, correo personal ni volcado. Usa marcadores: `<dominio>`, `<SHA del servidor>`.
    El motor rechaza patrones comunes de secretos (claves privadas, `ghp_…`, `AKIA…`, `age1…`), pero la responsabilidad es de quien escribe.
-6. **Español**, tuteo claro y sin jerga innecesaria. Frases cortas. Una instrucción por frase.
+6. **Español**, tuteo claro y sin jerga innecesaria. Una instrucción por frase, de hasta unas 20 palabras, y párrafos de una a tres frases. Explica cada término nuevo donde aparece y usa siempre el mismo nombre para la misma cosa.
 7. **Sin marcas inventadas.** No crees logos ni activos de una institución. Los emblemas del motor son dibujos genéricos.
 8. **Funciona sin red.** Nada de CDN, fuentes ni imágenes externas. Todo local.
 
 9. **Empieza por la situación del lector.** Identifica en qué estado está, qué necesita lograr y cómo sabrá que terminó. Cada situación que requiere acciones distintas debe tener una entrada en la guía de consulta y una receta en el capítulo enlazado.
-10. **Tono de documentación técnica.** Sin adornos, bromas ni metáforas. El aspecto lo pone el motor.
+10. **Tono de documentación técnica.** Sin adornos, bromas ni metáforas. El aspecto lo pone el motor y los colores, `paleta.json`.
 
 ## 2. Estructura de un diario
 
 ```
 colección/
 ├─ index.html                        ← catálogo, generado
+├─ paleta.json                       ← colores de la lectura, los diagramas y las descargas
 ├─ assets/                           ← lector (no editar para escribir contenido)
 ├─ _motor/                           ← motor, plantillas y estas reglas
 └─ diarios/<slug>/
@@ -87,7 +88,7 @@ Todo texto admite HTML mínimo: `<strong> <em> <code> <math> <a href="#hoja">` y
 - Dibuja un flujo cuando importe el orden, y una arquitectura cuando importe quién se conecta con quién. Ordena las flechas en una dirección coherente y numera los hitos cuando ayude a seguir la receta. El pie debe decir qué acción, decisión o comprobación aporta la figura.
 
 - Coordenadas: `c` (columna) y `f` (fila) desde 0; `cs`/`fs` = cuántas ocupa. **Máximo 4 columnas** (si no, el texto queda diminuto) y ~5 filas.
-- Tipos de nodo: `caja` (infraestructura), `app` (hachurado: aplicación), `dato` (gris: datos y respaldos), `secreto` (punteado), `oscuro` (destino crítico).
+- Tipos de nodo: `caja` (infraestructura), `app` (hachurado: aplicación), `dato` (sombreado: datos y respaldos), `secreto` (punteado), `oscuro` (destino crítico).
 - Tipos de enlace: `trafico` (fino), `flujo` (grueso: despliegue/copia), `punteado` (relación indirecta). Opcional `etiqueta`, `desde`/`hacia` (`der|izq|arr|aba`).
 - Nodo con `info` → aparece **numerado** y explicado en la leyenda (al pasar el cursor se resalta). Texto del nodo ≤ ~27 caracteres por línea y ≤ 2 líneas secundarias.
 - Un diagrama por hoja, con `pie` y `alt`. Zonas (`zonas:[{ t, nodos:[ids] }]`) enmarcan lo que está dentro de un mismo servidor/red; no incluyas ahí nodos que estén fuera.
@@ -135,7 +136,7 @@ Configura las herramientas por hoja o procedimiento con `d.destacado()` y `d.pos
 - `nota` (al margen): máximo una frase corta por hoja.
 - Comandos: uno por línea, sin salida esperada mezclada; si hay variables, usa `<marcador>` y explícalo en el resumen.
 - Textos de estado deben coincidir con la verdad del repositorio: revisa el código, `docs/` y la bitácora antes de afirmar.
-- Identidad: fondo blanco, un color de acento y estados con signo y texto, no solo color. No cambies los estilos por documento.
+- Identidad: una paleta para toda la colección, un color de acento y estados con signo y texto, no solo color. No cambies los estilos por documento.
 
 ## 7. Documentos LaTeX y Word
 

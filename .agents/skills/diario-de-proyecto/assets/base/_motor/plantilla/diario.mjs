@@ -36,7 +36,8 @@ export default {
         { titulo: 'Abre el diario desde el catálogo', donde: 'equipo',
           resumen: 'Abre index.html en el navegador y elige el título del diario.' },
       ],
-      final: 'Diario disponible', finalTexto: 'Vuelve al catálogo con el icono de carpeta.',
+      // El cierre dice qué se tiene ya y enlaza la sección que sigue
+      final: 'Diario disponible', finalTexto: 'Ya puedes leer el diario desde el catálogo. Ahora elige <a href="#bloques">los bloques para tu primera hoja</a>.',
     }),
 
     // ── Capítulo normal: cada hoja es UNA idea ──

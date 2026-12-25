@@ -6,6 +6,7 @@ import { escribirCatalogo } from './catalogo.mjs';
 import { DIARIOS, RAIZ, documentosEn, leerDiario } from './coleccion.mjs';
 import { leerDocumento } from './conversion.mjs';
 import { construirDiario, formulasDe } from './diario.mjs';
+import { escribirCss } from './paleta.mjs';
 import { componerFormulas } from './pandoc.mjs';
 import { verificar } from './verificar.mjs';
 
@@ -13,6 +14,8 @@ const pedidos = process.argv.slice(2);
 const todos = documentosEn(DIARIOS);
 const esPlantilla = pedidos[0] === 'plantilla'; // vista previa de la plantilla en _plantilla/manual.html (no entra en el catálogo)
 let fallos = 0;
+
+try { escribirCss().forEach((a) => console.warn('⚠', a)); } catch (e) { console.error(`✗ ${e.message}`); process.exit(1); }
 
 async function construir(slug) {
   const { def, avisos, fuente } = esPlantilla ? { def: await leerDiario(join(RAIZ, '_motor', 'plantilla', 'diario.mjs')), avisos: [] } : await leerDocumento(slug);
