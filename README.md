@@ -70,7 +70,7 @@ Para ver los colores mientras los eliges, abre el catálogo con `node _motor/ser
 
 Para crear una paleta o ajustar un color, edita `paleta.json` en la raíz y ejecuta `node _motor/construir.mjs`:
 
-- `activa` es el nombre de la paleta en uso. Vienen `papel`, `bosque` y `formal`.
+- `activa` es el nombre de la paleta en uso. Vienen `papel`, `bosque`, `formal` y `paper`, en blanco y negro para documentos formales.
 - `hojaEnDescargas` en `false` deja la hoja blanca en PDF y Word, para imprimir.
 - En `paletas` puedes añadir la tuya con siete colores: `papel`, `fondo`, `titulo`, `texto`, `acento`, `precaucion` y `alerta`. Los demás tonos se calculan.
 

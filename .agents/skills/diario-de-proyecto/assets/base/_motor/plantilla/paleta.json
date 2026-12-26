@@ -37,6 +37,16 @@
       "acento": "#1f4e8c",
       "precaucion": "#8a5a00",
       "alerta": "#a3271d"
+    },
+    "paper": {
+      "nombre": "Paper en blanco y negro",
+      "fondo": "#ececec",
+      "papel": "#ffffff",
+      "titulo": "#000000",
+      "texto": "#000000",
+      "acento": "#000000",
+      "precaucion": "#404040",
+      "alerta": "#000000"
     }
   }
 }
